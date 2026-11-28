@@ -14,3 +14,10 @@ export function defaultTerm( date = new Date()) {
   if (month === 0) return { year: year - 1, semester: 'first', startDate: `${year - 1}-09-20`, endDate: `${year}-01-20` }
   return { year: year - 1, semester: 'second', startDate: `${year}-02-07`, endDate: `${year}-06-20` }
 }
+
+// تواريخ للترم حسب السنة والفصل
+export function termDates(year, semester) {
+  return semester === 'first'
+    ? { startDate: `${year}-09-20`, endDate: `${year + 1}-01-20` }
+    : { startDate: `${year + 1}-02-07`, endDate: `${year + 1}-06-20` }
+}

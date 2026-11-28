@@ -1,7 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
-import MainLayout from './layouts/MainLayout'
-import SessionLayout from './layouts/SessionLayout'
-import SetupLayout from './layouts/SetupLayout'
+import MainLayout from './layouts/mainLayout'
+import SessionLayout from './layouts/sessionLayout'
+import SetupLayout from './layouts/setupLayout'
 import PageTitle from './Components/PageTitle'
 
 import Setup from './Pages/Setup/Setup'

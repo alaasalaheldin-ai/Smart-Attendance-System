@@ -46,7 +46,7 @@ export default function Header({ user = null, backTo = null, withMenu = false })
         )}
         {user && (
           <div className="header-user">
-            <div className="d-none d-sm-block">
+            <div className=" d-sm-block">
               <strong>{user.name}</strong>
               <small>{roleLabels[user.role]}</small>
             </div>
