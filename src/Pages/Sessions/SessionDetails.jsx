@@ -6,4 +6,5 @@ export default function SessionDetails() {
       <PageTitle title="كشف الجلسة" subtitle="صفحة مؤقتة: هتتنفذ في الأيام الجاية" />
     </div>
   )
+
 }

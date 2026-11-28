@@ -1,7 +1,11 @@
 
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
+<<<<<<< HEAD
 import 'bootstrap/dist/css/bootstrap.rtl.min.css'
+=======
+
+>>>>>>> 87419ff32b3db36fa0f97bffe4375492d1371428
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import 'bootstrap-icons/font/bootstrap-icons.min.css'
