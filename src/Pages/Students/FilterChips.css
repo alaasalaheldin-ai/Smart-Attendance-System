@@ -1,0 +1,19 @@
+.students-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.students-filter__label { font-weight: 700; min-width: 3.5rem; }
+.students-filter__chip {
+  min-width: 5rem;
+  padding: .3rem .9rem;
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-weight: 700;
+}
+.students-filter__chip[aria-pressed='true'] { background: var(--gold-soft); border-color: var(--gold); }

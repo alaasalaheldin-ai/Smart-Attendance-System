@@ -13,12 +13,15 @@ import './index.css'
 import App from './App.jsx'
 import  UserProvider  from './Context/userProvider.jsx'
 import  TermProvider  from './Context/termProvider.jsx'
+import StudentsProvider from './Context/studentsProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
     <HashRouter>
         <UserProvider>
             <TermProvider>
-                <App />
+                <StudentsProvider>
+                    <App />
+                </StudentsProvider>
             </TermProvider>
         </UserProvider>
     </HashRouter>
