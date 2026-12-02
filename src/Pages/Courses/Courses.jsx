@@ -3,6 +3,7 @@ import Button from '../../Components/common/Button/Button'
 import ConfirmDialog from '../../Components/common/ConfirmDialog/ConfirmDialog'
 import DataTable from '../../Components/common/DataTable/DataTable'
 import PageHeader from '../../Components/common/PageHeader/PageHeader'
+import Pagination from '../../Components/common/Pagination/Pagination'
 import SearchInput from '../../Components/common/SearchInput/SearchInput'
 import StatusBadge from '../../Components/common/StatusBadge/StatusBadge'
 import { useTerms } from '../../Context/useTerms'
@@ -11,7 +12,6 @@ import AddStudentModal from './AddStudentModal'
 import CourseList from './CourseList'
 import CourseSchedule from './CourseSchedule'
 import ImportStudentsModal from './ImportStudentsModal'
-import Pagination from './Pagination'
 import { toEnglishDigits } from './importStudents'
 import { useCourseData } from './useCourseData'
 import './Courses.css'
@@ -42,7 +42,7 @@ const COLUMNS = [
 ]
 
 export default function Courses() {
-  const { courses, registry, studentsOf, addToCourse, removeFromCourse, importToCourse } = useCourseData()
+  const { courses, registry, studentsOf, addToCourse, createInCourse, removeFromCourse, importToCourse } = useCourseData()
   const { currentTerm } = useTerms()
 
   const [selectedCode, setSelectedCode] = useState(courses[0]?.code)
@@ -140,13 +140,16 @@ export default function Courses() {
           الطالب اللي بيتشال من المادة حضوره السابق محفوظ في السجلات.
         </p>
         <span className="subjects-page__count">{visible.length} من {matches.length} طالب</span>
-        <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
+        <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} label="صفحات طلاب المادة" />
       </footer>
 
       {dialog === 'add' && (
         <AddStudentModal
-          candidates={registry.filter((r) => !students.some((s) => s.id === r.id))}
+          courseName={course.name}
+          students={registry}
+          enrolled={students}
           onAdd={(id) => { addToCourse(selectedCode, id); setDialog(null) }}
+          onCreate={(values) => { createInCourse(selectedCode, values); setDialog(null) }}
           onClose={() => setDialog(null)}
         />
       )}

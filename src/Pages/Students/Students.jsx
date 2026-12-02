@@ -4,15 +4,16 @@ import ConfirmDialog from '../../Components/common/ConfirmDialog/ConfirmDialog'
 import DataTable from '../../Components/common/DataTable/DataTable'
 import Modal from '../../Components/common/Modal/Modal'
 import PageHeader from '../../Components/common/PageHeader/PageHeader'
+import Pagination from '../../Components/common/Pagination/Pagination'
 import SearchInput from '../../Components/common/SearchInput/SearchInput'
 import StatusBadge from '../../Components/common/StatusBadge/StatusBadge'
 import FilterChips from './FilterChips'
 import StudentForm from './StudentForm'
+import { YEAR_NAMES, YEARS, majorOptionsFor } from './studentOptions'
 import { useStudents } from '../../Context/useStudents'
+import './Students.css'
 
-const YEAR_NAMES = { 1: 'الأولى', 2: 'الثانية', 3: 'الثالثة', 4: 'الرابعة' }
-const YEARS = Object.entries(YEAR_NAMES).map(([value, label]) => ({ value, label }))
-const BASE_MAJORS = ['حاسب', 'رياضيات', 'عام']
+const PAGE_SIZE = 5
 
 const COLUMNS = [
   { key: 'name', header: 'الطالب' },
@@ -28,6 +29,7 @@ export default function Students() {
   const [search, setSearch] = useState('')
   const [year, setYear] = useState('') // '' يعني الكل
   const [major, setMajor] = useState('')
+  const [page, setPage] = useState(1)
   const [editing, setEditing] = useState(null) // null: مقفول، {}: طالب جديد
   const [deleting, setDeleting] = useState(null)
 
@@ -37,9 +39,11 @@ export default function Students() {
     (!major || s.major === major) &&
     (s.name.includes(query) || s.code.toLowerCase().includes(query)))
 
-  // التخصصات الأساسية + أي تخصص جديد جه من الاستيراد
-  const majors = [...new Set([...BASE_MAJORS, ...students.map((s) => s.major)])]
-    .map((m) => ({ value: m, label: m }))
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages) // لو حذفنا آخر طالب في الصفحة
+  const pageRows = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
+  const majors = majorOptionsFor(students)
 
   // عدد كل فرقة بيتحسب حسب التخصص المختار، والعكس
   const inMajor = students.filter((s) => !major || s.major === major)
@@ -52,6 +56,12 @@ export default function Students() {
     { value: '', label: 'الكل' },
     ...majors.map((m) => ({ ...m, count: inYear.filter((s) => s.major === m.value).length })),
   ]
+
+  // أي تغيير في البحث أو الفلترة يرجعنا للصفحة الأولى
+  function applyFilter(setValue, value) {
+    setValue(value)
+    setPage(1)
+  }
 
   function handleSave(values) {
     if (editing?.id) updateStudent(editing?.id, values)
@@ -74,17 +84,17 @@ export default function Students() {
 
       <SearchInput
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        onClear={() => setSearch('')}
+        onChange={(e) => applyFilter(setSearch, e.target.value)}
+        onClear={() => applyFilter(setSearch, '')}
         placeholder="ابحث بالاسم أو الكود الجامعي"
       />
-      <FilterChips label="الفرقة" options={yearChips} value={year} onChange={setYear} />
-      <FilterChips label="التخصص" options={majorChips} value={major} onChange={setMajor} />
+      <FilterChips label="الفرقة" options={yearChips} value={year} onChange={(v) => applyFilter(setYear, v)} />
+      <FilterChips label="التخصص" options={majorChips} value={major} onChange={(v) => applyFilter(setMajor, v)} />
 
       <DataTable
         caption="قائمة الطلاب"
         columns={COLUMNS}
-        data={visible}
+        data={pageRows}
         emptyMessage="مفيش طلاب مطابقين"
         rowActions={(s) => (
           <>
@@ -93,6 +103,11 @@ export default function Students() {
           </>
         )}
       />
+
+      <footer className="students__footer">
+        <span className="students__count">{pageRows.length} من {visible.length} طالب</span>
+        <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} label="صفحات الطلاب" />
+      </footer>
 
       <Modal
         open={editing !== null}

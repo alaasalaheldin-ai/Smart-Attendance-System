@@ -9,8 +9,15 @@ export default function StudentsProvider({ children }) {
 
   const nextId = () => Math.max(0, ...students.map((s) => s.id)) + 1
 
-  function addStudent(values) {
-    setData({ ...data, students: [...students, { ...values, id: nextId(), status: 'active' }] })
+  // courseCode اختياري: لو اتبعت الطالب الجديد بيتضاف للمادة كمان
+  function addStudent(values, courseCode) {
+    const id = nextId()
+    setData({
+      students: [...students, { ...values, id, status: 'active' }],
+      enrollments: courseCode
+        ? { ...enrollments, [courseCode]: [...(enrollments[courseCode] ?? []), { studentId: id, method: 'manual' }] }
+        : enrollments,
+    })
   }
 
   function updateStudent(id, values) {

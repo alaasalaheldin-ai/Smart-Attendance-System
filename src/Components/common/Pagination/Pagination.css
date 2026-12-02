@@ -1,0 +1,13 @@
+.ui-pagination { display: flex; gap: var(--space-1); }
+.ui-pagination__page {
+  min-width: 36px;
+  height: 36px;
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-weight: 700;
+}
+.ui-pagination__page[aria-current='page'] { background: var(--navy); color: var(--surface); }
+.ui-pagination__page:disabled { opacity: .4; }

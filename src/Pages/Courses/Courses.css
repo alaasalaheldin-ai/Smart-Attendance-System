@@ -81,7 +81,7 @@
   font-weight: 700;
 }
 
-/* الفوتر والصفحات */
+/* الفوتر */
 .subjects-page__footer {
   display: flex;
   flex-wrap: wrap;
@@ -98,18 +98,9 @@
   font-weight: 600;
 }
 .subjects-page__count { font-weight: 700; color: var(--pending); }
-.subjects-page__pagination { display: flex; gap: var(--space-1); }
-.subjects-page__page {
-  min-width: 36px;
-  height: 36px;
-  background: var(--surface);
-  color: var(--navy);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-weight: 700;
-}
-.subjects-page__page[aria-current='page'] { background: var(--navy); color: var(--surface); }
-.subjects-page__page:disabled { opacity: .4; }
+
+/* نافذة إضافة طالب */
+.subjects-page__modes { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
 
 /* نافذة الاستيراد */
 .subjects-page__drop {
