@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { UserContext } from './userContext'
 
+
+
 const KEY = 'attendance.user'
 
 function load() {
@@ -26,3 +28,5 @@ export default function UserProvider({ children }) {
     </UserContext.Provider>
   )
 }
+
+

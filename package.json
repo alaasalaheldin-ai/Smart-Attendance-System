@@ -1,6 +1,16 @@
 {
   "name": "graduationproject",
   "private": true,
+<<<<<<< HEAD
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+=======
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
@@ -9,10 +19,15 @@
     "electron:build": "npm run build && electron-builder"
   }
 ,
+>>>>>>> 87419ff32b3db36fa0f97bffe4375492d1371428
   "dependencies": {
     "@fontsource/cairo": "^5.3.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
+<<<<<<< HEAD
+    "exceljs": "^4.4.0",
+=======
+>>>>>>> 87419ff32b3db36fa0f97bffe4375492d1371428
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.6"
@@ -25,14 +40,21 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
+<<<<<<< HEAD
+=======
     "concurrently": "^10.0.7",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
+>>>>>>> 87419ff32b3db36fa0f97bffe4375492d1371428
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+<<<<<<< HEAD
+    "vite": "^8.3.6"
+=======
     "vite": "^8.3.6",
     "wait-on": "^9.5.1"
+>>>>>>> 87419ff32b3db36fa0f97bffe4375492d1371428
   }
 }

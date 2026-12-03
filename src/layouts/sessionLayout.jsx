@@ -1,10 +1,12 @@
 import { Outlet, Navigate } from 'react-router-dom'
 import Header from '../Components/Header'
 import { useUser } from '../Context/useUser'
+import { useTerms } from '../Context/useTerms'
 
 export default function SessionLayout() {
   const { user } = useUser()
-  if (!user) return <Navigate to="/setup" replace />
+const { currentTerm } = useTerms()
+if (!user || !currentTerm) return <Navigate to="/setup" replace />
 
   return (
     <div className="layout">

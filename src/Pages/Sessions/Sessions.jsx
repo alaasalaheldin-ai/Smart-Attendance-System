@@ -6,4 +6,5 @@ export default function Sessions() {
         <PageTitle title="Sessions" />
     </div>
   )
+
 }
