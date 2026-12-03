@@ -10,7 +10,6 @@ import Session from './Pages/Session/Session'
 import Sessions from './Pages/Sessions/Sessions'
 import SessionDetails from './Pages/Sessions/SessionDetails'
 
-
 const soon = (title) => <PageTitle title={title} subtitle="" />
 
 export default function App() {
