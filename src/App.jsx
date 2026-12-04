@@ -9,6 +9,11 @@ import Dashboard from './Pages/Dashboard/Dashboard'
 import Session from './Pages/Session/Session'
 import Sessions from './Pages/Sessions/Sessions'
 import SessionDetails from './Pages/Sessions/SessionDetails'
+import Students from './Pages/Students/Students'
+import Courses from './Pages/Courses/Courses'
+import Schedule from './Pages/Schedule/Schedule'
+import Settings from './Pages/Settings/Settings'
+import TermDetails from './Pages/Settings/TermDetails'
 
 const soon = (title) => <PageTitle title={title} subtitle="" />
 
@@ -29,11 +34,12 @@ export default function App() {
         <Route path="/sessions/:id" element={<SessionDetails />} />
         <Route path="/attendance" element={soon('أخد الحضور')} />
         <Route path="/my-reports" element={soon('تقارير موادي')} />
-        <Route path="/courses" element={soon('المواد وطلابها')} />
-        <Route path="/students" element={soon('الطلاب')} />
+        <Route path="/courses" element={<Courses />} />
+        <Route path="/students" element={<Students />} />
         <Route path="/cards" element={soon('الكارنيهات')} />
-        <Route path="/schedule" element={soon('الجدول والإجازات')} />
-        <Route path="/settings" element={soon('الإعدادات')} />
+        <Route path="/schedule" element={<Schedule />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/term/:id" element={<TermDetails />} />
       </Route>
     </Routes>
   )

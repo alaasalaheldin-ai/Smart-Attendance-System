@@ -14,13 +14,16 @@ import App from './App.jsx'
 import  UserProvider  from './Context/userProvider.jsx'
 import  TermProvider  from './Context/termProvider.jsx'
 import StudentsProvider from './Context/studentsProvider.jsx'
+import ScheduleProvider from './Context/scheduleProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
     <HashRouter>
         <UserProvider>
             <TermProvider>
                 <StudentsProvider>
-                    <App />
+                    <ScheduleProvider>
+                        <App />
+                    </ScheduleProvider>
                 </StudentsProvider>
             </TermProvider>
         </UserProvider>

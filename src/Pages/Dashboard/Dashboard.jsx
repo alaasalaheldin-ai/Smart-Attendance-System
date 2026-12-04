@@ -16,9 +16,9 @@ export default function Dashboard() {
   const { user } = useUser()
   const { currentTerm } = useTerms()
   const [params] = useSearchParams()
-  const override = params.get('today') 
+  const override = params.get('today') ?? params.get('date')
   const [data, setData] = useState(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState(params.get('state') === 'error')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {

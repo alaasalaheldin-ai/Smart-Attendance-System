@@ -18,26 +18,26 @@ export default function TermProvider({ children }) {
   }
 
   // ترم جديد بيتضاف ويبقى هو الحالي
-function addTerm(term) {
-  const id = 't' + Date.now()
-  persist({ terms: [...state.terms, { ...term, id }], currentId: id })
-  return id 
-}
-
-  function updateTerm(id, fields) {
-    persist({ ...state, terms: state.terms.map((t) => (t.id === id ? { ...t, ...fields } : t)) })
+  function addTerm(term) {
+    const id = 't' + Date.now()
+    persist({ terms: [...state.terms, { ...term, id }], currentId: id })
+    return id
   }
 
-  // اختار ترم معين
   function selectTerm(id) {
     persist({ ...state, currentId: id })
+  }
+
+  // تعديل بيانات ترم موجود (التواريخ مثلًا)
+  function updateTerm(id, values) {
+    persist({ ...state, terms: state.terms.map((t) => (t.id === id ? { ...t, ...values } : t)) })
   }
 
   const terms = [...state.terms].sort((a, b) => b.startDate.localeCompare(a.startDate))
   const currentTerm = state.terms.find((t) => t.id === state.currentId) ?? null
 
   return (
-    <TermContext.Provider value={{ terms, currentTerm, addTerm, updateTerm, selectTerm }}>
+    <TermContext.Provider value={{ terms, currentTerm, addTerm, selectTerm, updateTerm }}>
       {children}
     </TermContext.Provider>
   )

@@ -13,7 +13,7 @@ import { YEAR_NAMES, YEARS, majorOptionsFor } from './studentOptions'
 import { useStudents } from '../../Context/useStudents'
 import './Students.css'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 7
 
 const COLUMNS = [
   { key: 'name', header: 'الطالب' },
