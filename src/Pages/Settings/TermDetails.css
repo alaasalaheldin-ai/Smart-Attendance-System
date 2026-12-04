@@ -1,0 +1,174 @@
+/* صفحة الفصل: بيانات الفصل + الجدول + الطلاب */
+.term-details { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.td-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--space-3);
+}
+.td-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.td-card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  padding-bottom: .3rem;
+  border-bottom: 3px solid var(--gold);
+  border-radius: 1px;
+}
+.td-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* بيانات الفصل */
+.td-dates { font-size: 1.05rem; font-weight: 700; margin: 0 0 var(--space-2); }
+.td-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.td-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+.td-grid label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; }
+.td-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.td-alert {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--absent-bg);
+  color: var(--absent);
+  border-inline-end: 4px solid var(--absent);
+  font-weight: 600;
+}
+.td-ok {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--present-bg);
+  color: var(--present);
+  font-weight: 600;
+}
+.td-errors {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) 1.6rem;
+  border-radius: var(--radius);
+  background: var(--absent-bg);
+  color: var(--absent);
+  font-weight: 600;
+}
+.td-hint { color: var(--pending); font-size: .9rem; margin: 0; }
+.td-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--info-bg);
+  color: var(--info);
+  font-weight: 600;
+}
+
+/* عدّادات الأيام */
+.td-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: var(--space-2); }
+.td-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: .2rem .75rem;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.td-chip b { color: var(--navy); }
+.td-chip--total { background: var(--gold-soft); border-color: var(--gold); }
+
+/* قوايم الجدول والطلاب */
+.td-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.td-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.td-list__main { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.td-list__main strong { font-size: 1rem; }
+.td-list__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--pending); font-weight: 600; }
+
+/* مجموعات الطلاب: فرقة ثم تخصص */
+.td-groups { display: flex; flex-direction: column; gap: var(--space-3); }
+.td-year { border: 1px solid var(--border); border-radius: 12px; padding: var(--space-2) var(--space-3); }
+.td-year > h3 { font-size: 1rem; font-weight: 700; margin: 0 0 var(--space-2); }
+.td-major { padding: var(--space-2) 0; border-top: 1px dashed var(--border); }
+.td-major:first-of-type { border-top: 0; }
+.td-major > h4 { font-size: .95rem; font-weight: 700; color: var(--pending); margin: 0 0 var(--space-1, .25rem); }
+
+/* ملفات الاستبدال */
+.td-file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.td-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--info);
+  font-family: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.td-empty {
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--pending);
+  font-weight: 600;
+}
+.td-foot { margin: var(--space-3) 0 0; color: var(--pending); font-weight: 600; }
+.td-wide { overflow-x: auto; }
+.td-col-email { direction: ltr; text-align: right; }
+
+@media (max-width: 575.98px) {
+  .td-list > li { align-items: flex-start; }
+  .td-grid { grid-template-columns: 1fr; }
+}
+
+/* فلتر الأيام في الجدول */
+button.td-chip {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.td-chip:hover { border-color: var(--gold); }
+
+/* شرايط الفرق والتخصصات: نفس شكل شرايط أيام الأسبوع */
+.td-chips--sub { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px dashed var(--border); }
+.td-chip--major { border-style: dashed; color: var(--pending); }
+
+/* المختار كحلي */
+.td-chip--on,
+button.td-chip.td-chip--on,
+.td-chip--total.td-chip--on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  box-shadow: none;
+}
+.td-chip--on b { color: #fff; }
+
+/* أزرار الهيدر على أقصى الشمال زي الكروت */
+.term-details .ui-page-header__actions {
+  justify-self: stretch;
+  justify-content: flex-end;
+  align-content: flex-start;
+}

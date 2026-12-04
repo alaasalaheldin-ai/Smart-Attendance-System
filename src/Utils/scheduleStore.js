@@ -1,12 +1,17 @@
 import { mockCourses } from '../Pages/Courses/mockCourses'
 import { dayName, normDay, toISO, toMinutes } from './dates'
 
+// النسخة القديمة: جدول واحد للتطبيق كله. بنقراه مرة واحدة ونرحّله لجدول الترم
 const KEY = 'attendance.schedule'
+// جدول لكل ترم: { [termId]: { sessions, holidays, cancelled } }
+const KEY_BY_TERM = 'attendance.schedule.v2'
 
 export class LocalDataError extends Error {}
 
+const empty = () => ({ sessions: [], holidays: [], cancelled: [] })
+
 // الجدول الابتدائي: مواعيد الجدول (Excel) من mockCourses
-function seed() {
+export function seedSchedule() {
   const sessions = mockCourses.flatMap((c) =>
     c.sessions.map((s, i) => ({
       id: `${c.code}-${i}`, code: c.code, name: c.name, type: s.type, instructor: s.instructor,
@@ -16,20 +21,48 @@ function seed() {
   return { sessions, holidays: [], cancelled: [] }
 }
 
-// لو الداتا المحلية بايظة بنرمي LocalDataError وصفحة الخطأ هي اللي بتظهر
-export function loadSchedule() {
+const valid = (d) =>
+  !!d && Array.isArray(d.sessions) && Array.isArray(d.holidays) && Array.isArray(d.cancelled)
+
+// الجدول القديم بيتقرا مرة واحدة بس، ولو الداتا بايظة بنرمي LocalDataError
+let legacy
+function readLegacy() {
+  if (legacy !== undefined) return legacy
   const raw = localStorage.getItem(KEY)
-  if (raw === null) return seed()
+  if (raw === null) return (legacy = null)
   let data
   try { data = JSON.parse(raw) } catch { throw new LocalDataError('corrupt schedule data') }
-  if (!data || !Array.isArray(data.sessions) || !Array.isArray(data.holidays) || !Array.isArray(data.cancelled)) {
-    throw new LocalDataError('invalid schedule data')
-  }
-  return data
+  if (!valid(data)) throw new LocalDataError('invalid schedule data')
+  return (legacy = data)
 }
 
-export function saveSchedule(data) {
-  localStorage.setItem(KEY, JSON.stringify(data))
+export function loadSchedules() {
+  const raw = localStorage.getItem(KEY_BY_TERM)
+  if (raw === null) return {}
+  let all
+  try { all = JSON.parse(raw) } catch { throw new LocalDataError('corrupt schedule data') }
+  if (!all || typeof all !== 'object' || Array.isArray(all)) throw new LocalDataError('invalid schedule data')
+  return all
+}
+
+export function saveSchedules(all) {
+  localStorage.setItem(KEY_BY_TERM, JSON.stringify(all))
+}
+
+// جدول ترم معين. أول ترم في التطبيق بياخد جدول الـ Excel، والترمات الجديدة بتبدأ فاضية
+export function scheduleOf(all, termId) {
+  if (termId && valid(all[termId])) return all[termId]
+  if (Object.keys(all).length) return empty()
+  return readLegacy() ?? seedSchedule()
+}
+
+// أول تحميل: لو لسه مفيش جدول لكل ترم بنرحّل الجدول القديم للترم الحالي
+export function loadSchedulesFor(termId) {
+  const all = loadSchedules()
+  if (!termId || Object.keys(all).length) return all
+  const next = { [termId]: scheduleOf(all, termId) }
+  saveSchedules(next)
+  return next
 }
 
 export const holidayOn = (data, iso) => data.holidays.find((h) => h.from <= iso && iso <= h.to) ?? null

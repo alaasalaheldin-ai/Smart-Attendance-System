@@ -6,7 +6,7 @@ import Modal from '../../Components/common/Modal/Modal'
 import { useSchedule } from '../../Context/useSchedule'
 import { useTerms } from '../../Context/useTerms'
 import { MONTHS, WEEK_DAYS, dayName, fromISO, longDate, toISO } from '../../Utils/dates'
-import { findConflict } from '../../Utils/scheduleStore'
+import { findConflict } from '../../Services/scheduleAdapter'
 import { termLabel } from '../../Utils/terms'
 import './Schedule.css'
 

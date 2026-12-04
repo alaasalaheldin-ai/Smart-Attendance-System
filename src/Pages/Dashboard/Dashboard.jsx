@@ -1,130 +1,153 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import Button from '../../Components/common/Button/Button'
-import { useSchedule } from '../../Context/useSchedule'
-import { useTerms } from '../../Context/useTerms'
+import PageTitle from '../../Components/PageTitle'
+import StatBox from '../../Components/StatBox'
+import StatusBadge from '../../Components/StatusBadge'
+import EmptyState from '../../Components/EmptyState'
 import { useUser } from '../../Context/useUser'
-import { dayName, fromISO, longDate, toISO, toMinutes, weekOf } from '../../Utils/dates'
-import { holidayOn, sessionsOn } from '../../Utils/scheduleStore'
-import { semesterLabel } from '../../Utils/terms'
-import './Dashboard.css'
+import { useTerms } from '../../Context/useTerms'
+import { termLabel } from '../../Utils/terms'
+import { getDashboard, TYPE_LABEL, toMinutes } from '../../Services/sessionService'
 
-
-function useDebug() {
-  const [params] = useSearchParams()
-  const date = params.get('date')
-  return { forceError: params.get('state') === 'error', today: date ? fromISO(date) : new Date() }
-}
-
-function statusOf(s, now) {
-  const mins = now.getHours() * 60 + now.getMinutes()
-  if (mins >= toMinutes(s.to)) return 'ended'
-  if (mins >= toMinutes(s.from)) return 'now'
-  return 'scheduled'
-}
-const STATUS = { ended: ['انتهت', 'pending'], now: ['جارية دلوقتي', 'present'], scheduled: ['مجدولة', 'info'] }
-
-const meta = (s) => [s.type, s.year && `الفرقة ${s.year}`, s.major, s.room].filter(Boolean).join(' • ')
-
-function ErrorState({ onRetry }) {
-  return (
-    <section className="dash-card dash-state dash-state--error" role="alert">
-      <i className="bi bi-exclamation-triangle-fill dash-state__icon" aria-hidden="true" />
-      <h2>البرنامج مش قادر يكلّم السيرفر المحلي</h2>
-      <p>اقفل البرنامج وافتحه تاني. لو المشكلة فضلت، كلّم المسؤول.</p>
-      <Button onClick={onRetry}>جرّب تاني</Button>
-    </section>
-  )
-}
-
-function EmptyState() {
-  return (
-    <section className="dash-card dash-state dash-state--full">
-      <i className="bi bi-calendar2-check dash-state__icon" aria-hidden="true" />
-      <h2>مفيش جلسات النهارده حسب مواعيد الجدول</h2>
-      <p>تقدر تراجع جدولك الأسبوعي أو تدخل على كشوف الجلسات القديمة.</p>
-      <Link to="/schedule" className="btn-navy">شوف جدولي</Link>
-    </section>
-  )
-}
-
-function Today({ list, now }) {
-  return (
-    <section className="dash-card">
-      <h2 className="dash-card__title">جلسات النهارده</h2>
-      <ul className="dash-list">
-        {list.map((s) => {
-          const [label, tone] = STATUS[statusOf(s, now)]
-          return (
-            <li key={s.id}>
-              <div>
-                <strong>{s.from} • {s.name}</strong>
-                <small>{meta(s)}</small>
-              </div>
-              <span className={'dash-badge dash-badge--' + tone}>{label}</span>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-function Week({ data, today }) {
-  const todayISO = toISO(today)
-  return (
-    <section className="dash-card">
-      <h2 className="dash-card__title">جدولي الأسبوعي</h2>
-      <ul className="dash-week">
-        {weekOf(today).map((d) => {
-          const holiday = holidayOn(data, toISO(d))
-          const list = sessionsOn(data, d)
-          return (
-            <li key={toISO(d)} className={toISO(d) === todayISO ? 'is-today' : ''}>
-              <b>{dayName(d)}</b>
-              <span>
-                {holiday ? <><em className="dash-badge dash-badge--pending">إجازة</em> {holiday.reason}</>
-                  : list.length === 0 ? 'لا يوجد'
-                  : list.map((s) => `${s.name}: ${s.type} • ${s.from} - ${s.to} • ${s.room}`).join(' | ')}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
+const groupLabel = (s) => `الفرقة ${s.year} · ${s.majors.length ? s.majors.join(' و') : 'كل التخصصات'}`
+const sessionLink = (s) => `/session/${encodeURIComponent(s.id)}`
 
 export default function Dashboard() {
   const { user } = useUser()
   const { currentTerm } = useTerms()
-  const { data, error, reload } = useSchedule()
-  const { forceError, today } = useDebug()
-  const [, setParams] = useSearchParams()
+  const [params] = useSearchParams()
+  const override = params.get('today') ?? params.get('date')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(params.get('state') === 'error')
+  const [attempt, setAttempt] = useState(0)
 
-  const failed = forceError || error
-  const list = failed ? [] : sessionsOn(data, today)
-  const term = currentTerm ? ` • الفصل ${semesterLabel[currentTerm.semester].trim()} ${currentTerm.year}` : ''
+  useEffect(() => {
+    let cancelled = false
+    getDashboard(currentTerm, override)
+      .then((d) => { if (!cancelled) setData(d) })
+      .catch(() => { if (!cancelled) setError(true) })
+    return () => { cancelled = true }
+  }, [currentTerm, override, attempt])
 
   function retry() {
-    setParams({}, { replace: true }) // يشيل state=error
-    reload()
+    setError(false)
+    setData(null)
+    setAttempt((a) => a + 1)
   }
 
-  return (
-    <div className="dashboard">
-      <div className="page-title">
-        <h1 className="h2">أهلاً يا {user.name}</h1>
-        <p>{longDate(today)}{term}</p>
-      </div>
+  const title = `أهلاً يا ${user.name}`
 
-      {failed ? <ErrorState onRetry={retry} />
-        : list.length === 0 ? <EmptyState />
-        : (
-          <div className="row g-3">
-            <div className="col-lg-6"><Today list={list} now={new Date()} /></div>
-            <div className="col-lg-6"><Week data={data} today={today} /></div>
+  if (error) {
+    return (
+      <>
+        <PageTitle title={title} />
+        <EmptyState
+          tone="error"
+          title="البرنامج مش قادر يكلم السيرفر المحلي"
+          text="اقفل البرنامج وافتحه تاني. لو المشكلة فضلت، كلم المسؤول."
+          actionLabel="جرب تاني"
+          onAction={retry}
+        />
+      </>
+    )
+  }
+  if (!data) return <PageTitle title={title} />
+
+  const { today, nowMinutes, holiday, week, todaySessions, openSession: open } = data
+  const dateLabel = new Date(today + 'T00:00:00').toLocaleDateString('ar-EG-u-nu-latn', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+  const subtitle = `${dateLabel} · ${termLabel(currentTerm)}`
+
+  if (!open && todaySessions.length === 0) {
+    return (
+      <>
+        <PageTitle title={title} subtitle={subtitle} />
+        <EmptyState
+          title={holiday ? 'النهارده إجازة' : 'مفيش جلسات النهارده'}
+          text={holiday ? holiday.reason : 'تقدر تراجع جدولك الأسبوعي أو تدخل على كشوف الجلسات القديمة.'}
+          actionLabel="شوف جدولي"
+          to="/schedule"
+        />
+      </>
+    )
+  }
+
+  const rest = todaySessions.filter((s) => s.id !== open?.id)
+
+  return (
+    <>
+      <PageTitle title={title} subtitle={subtitle} />
+
+      {open && (
+        <section className="open-card mb-4">
+          <div className="row g-3 align-items-center">
+            <div className="col-12 col-lg-auto d-grid gap-2 order-2 order-lg-1">
+              <Link to={sessionLink(open)} className="btn-navy">متابعة أخد الحضور</Link>
+              <Link to={`/sessions/${encodeURIComponent(open.id)}`} className="btn-outline-navy">كشف الجلسة</Link>
+            </div>
+            <div className="col-12 col-lg order-1 order-lg-2">
+              <span className="live-badge"><i className="bi bi-circle-fill" /> جلسة مفتوحة الآن</span>
+              <h2 className="h4 fw-bold my-2">{open.courseName}: {TYPE_LABEL[open.type]}</h2>
+              <div className="mb-2"><span className="chip">{groupLabel(open)}</span></div>
+              <div className="text-muted mb-3">
+                {open.room} · <span className="time-range">{open.from} – {open.to}</span> · حد التأخير {open.lateAfterMinutes} دقيقة
+              </div>
+              <div className="row g-2">
+                <div className="col-4"><StatBox value={open.counts.present} label="حاضر" tone="present" /></div>
+                <div className="col-4"><StatBox value={open.counts.late} label="متأخر" tone="late" /></div>
+                <div className="col-4"><StatBox value={open.counts.pending} label="لم يُحسم" tone="pending" /></div>
+              </div>
+            </div>
           </div>
-        )}
-    </div>
+        </section>
+      )}
+
+      <div className="row g-3">
+        <div className="col-12 col-lg-6">
+          <section className="panel">
+            <h3 className="panel-title">باقي جلسات النهارده</h3>
+            {rest.length === 0 && <div className="text-muted p-3">مفيش جلسات تانية النهارده</div>}
+            {rest.map((s) => {
+              const canStart = s.status === 'scheduled' && nowMinutes >= toMinutes(s.from) - 15 && nowMinutes < toMinutes(s.to)
+              return (
+                <div key={s.id} className="rest-row">
+                  <div>
+                    <strong><span className="time-range">{s.from}</span> · {s.courseName}</strong>
+                    <div className="text-muted small">{TYPE_LABEL[s.type]} · {groupLabel(s)} · {s.room}</div>
+                  </div>
+                  {canStart
+                    ? <Link to={sessionLink(s)} className="btn-outline-navy">ابدأ الجلسة</Link>
+                    : <StatusBadge status={s.status} />}
+                </div>
+              )
+            })}
+          </section>
+        </div>
+
+        <div className="col-12 col-lg-6">
+          <section className="panel">
+            <h3 className="panel-title">جدولي الأسبوعي</h3>
+            {week.map((d) => (
+              <div key={d.key} className={'week-row' + (d.date === today ? ' today' : '')}>
+                <div className="week-day">
+                  {d.label}{d.date === today && <i className="bi bi-circle-fill today-dot" />}
+                </div>
+                <div className="week-body">
+                  {d.holiday && <><StatusBadge status="holiday" /> <span className="text-muted">{d.holiday.reason}</span></>}
+                  {!d.holiday && d.sessions.length === 0 && <span className="text-muted">لا يوجد</span>}
+                  {!d.holiday && d.sessions.map((s) => (
+                    <div key={s.id}>
+                      {s.courseName}: {TYPE_LABEL[s.type]} · <span className="time-range">{s.from} – {s.to}</span> · {s.room}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        </div>
+      </div>
+    </>
   )
+
 }

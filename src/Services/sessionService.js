@@ -28,7 +28,8 @@ function load() {
     enrollments: read('enrollments'),
     sessions: read('sessions'),
     attendance: read('attendance'),
-    holidays: read('holidays'), 
+    holidays: read('holidays'),
+    cancelled: read('cancelled'),
   }
 }
 
@@ -72,6 +73,7 @@ function sessionsOn(ctx, term, date) {
   const key = dayKeyOf(date)
   return ctx.slots
     .filter((s) => s.day === key && ctx.courses.get(s.courseId)?.termId === term.id)
+    .filter((s) => !ctx.cancelled.some((c) => c.sessionId === s.id && c.date === date))
     .map((s) => buildSession(ctx, s, date))
     .sort((a, b) => a.from.localeCompare(b.from))
 }
