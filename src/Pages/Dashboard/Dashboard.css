@@ -1,0 +1,117 @@
+.dash-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+}
+
+.dash-card__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: var(--space-3);
+}
+
+.dash-state {
+    text-align: center;
+    padding: var(--space-5) var(--space-3);
+}
+
+.dash-state__icon {
+    font-size: 4rem;
+    color: var(--gold);
+}
+
+.dash-state h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: var(--space-2) 0;
+}
+
+.dash-state p {
+    color: var(--pending);
+    margin-bottom: var(--space-3);
+}
+
+.dash-state--error .dash-state__icon,
+.dash-state--error h2 {
+    color: var(--absent);
+}
+
+.dash-list,
+.dash-week {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.dash-list small {
+    display: block;
+    color: var(--pending);
+}
+
+.dash-week li {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.dash-week b {
+    min-width: 4.5rem;
+}
+
+.dash-week li.is-today {
+    background: var(--gold-soft);
+}
+
+.dash-badge {
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: .85rem;
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.dash-badge--info {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+.dash-badge--present {
+    background: var(--present-bg);
+    color: var(--present);
+}
+
+.dash-badge--pending {
+    background: var(--pending-bg);
+    color: var(--pending);
+}
+
+.dash-state .btn-navy {
+    display: inline-block;
+    text-decoration: none;
+}
+
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 7rem);
+}
+
+.dash-state--full {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}

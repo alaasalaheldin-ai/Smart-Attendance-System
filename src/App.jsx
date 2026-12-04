@@ -11,6 +11,7 @@ import Sessions from './Pages/Sessions/Sessions'
 import SessionDetails from './Pages/Sessions/SessionDetails'
 import Students from './Pages/Students/Students'
 import Courses from './Pages/Courses/Courses'
+import Schedule from './Pages/Schedule/Schedule'
 
 const soon = (title) => <PageTitle title={title} subtitle="" />
 
@@ -34,7 +35,7 @@ export default function App() {
         <Route path="/courses" element={<Courses />} />
         <Route path="/students" element={<Students />} />
         <Route path="/cards" element={soon('الكارنيهات')} />
-        <Route path="/schedule" element={soon('الجدول والإجازات')} />
+        <Route path="/schedule" element={<Schedule />} />
         <Route path="/settings" element={soon('الإعدادات')} />
       </Route>
     </Routes>
