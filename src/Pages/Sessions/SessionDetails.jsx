@@ -1,10 +1,4 @@
+import { Link,useParams } from 'react-router-dom'
 import PageTitle from '../../Components/PageTitle'
-
-export default function SessionDetails() {
-  return (
-    <div className="session-details">
-      <PageTitle title="كشف الجلسة" subtitle="صفحة مؤقتة: هتتنفذ في الأيام الجاية" />
-    </div>
-  )
-
-}
+import { read } from '../../Services/db'
+export default function SessionDetails(){const {id}=useParams();const sid=decodeURIComponent(id);const i=sid.lastIndexOf('_');const slotId=sid.slice(0,i);const slot=read('slots').find(s=>s.id===slotId);const course=read('courses').find(c=>c.id===slot?.courseId);const rec=read('sessions').find(s=>s.id===sid);const rows=read('attendance').filter(a=>a.sessionId===sid);const students=read('students');if(!slot)return <div className="attendance-page"><PageTitle title="كشف الجلسة غير موجود"/><Link to="/sessions">رجوع</Link></div>;const label={present:'حاضر',late:'متأخر',absent:'غائب',pending:'لم يُحسم'};return <div className="attendance-page"><PageTitle title="كشف الجلسة" subtitle={`${course?.name||''} · ${sid.slice(i+1)} · ${slot.from} - ${slot.to}`}/><div className="attendance-toolbar"><span>إجمالي الطلاب: {rows.length}</span><span>حاضر: {rows.filter(x=>x.status==='present').length}</span><span>متأخر: {rows.filter(x=>x.status==='late').length}</span><span>غائب: {rows.filter(x=>x.status==='absent').length}</span></div><section className="attendance-panel table-responsive"><table className="table align-middle"><thead><tr><th>الطالب</th><th>الكود الجامعي</th><th>الحالة</th><th>وقت التسجيل</th></tr></thead><tbody>{rows.map(a=>{const st=students.find(s=>s.id===a.studentId);return <tr key={a.id}><td>{st?.name||'طالب غير معروف'}</td><td>{st?.universityCode||'—'}</td><td>{label[a.status]||a.status}</td><td>{a.scannedAt?new Date(a.scannedAt).toLocaleTimeString('ar-EG'):'—'}</td></tr>})}</tbody></table>{rows.length===0&&<p className="text-muted text-center">لم يتم تسجيل بيانات حضور لهذه الجلسة.</p>}</section><div className="mt-3 d-flex gap-2"><Link to={`/session/${encodeURIComponent(sid)}`} className="btn-navy">فتح الجلسة</Link><Link to="/sessions" className="btn-outline-navy">كل الكشوف</Link></div></div>}

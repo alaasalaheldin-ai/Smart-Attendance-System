@@ -1,10 +1,7 @@
+import { useEffect,useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageTitle from '../../Components/PageTitle'
-
-export default function Sessions() {
-  return (
-    <div className="sessions">
-        <PageTitle title="Sessions" />
-    </div>
-  )
-
-}
+import { useTerms } from '../../Context/useTerms'
+import { getDashboard,TYPE_LABEL } from '../../Services/sessionService'
+import { read } from '../../Services/db'
+export default function Sessions(){const {currentTerm}=useTerms();const [items,setItems]=useState([]);const [filter,setFilter]=useState('all');useEffect(()=>{if(!currentTerm)return;getDashboard(currentTerm).then(d=>{const from=read('sessions').filter(s=>{const slot=read('slots').find(x=>x.id===s.slotId);return slot&&read('courses').some(c=>c.id===slot.courseId&&c.termId===currentTerm.id)});const mapped=from.map(r=>{const slot=read('slots').find(x=>x.id===r.slotId);const course=read('courses').find(x=>x.id===slot?.courseId);return {...r,slot,course}}).filter(x=>x.slot);setItems(mapped.sort((a,b)=>b.date.localeCompare(a.date)))})},[currentTerm]);const shown=items.filter(x=>filter==='all'||x.status===filter);return <div className="attendance-page"><PageTitle title="كشوف الجلسات" subtitle="اختار جلسة لعرض تفاصيل الحضور والغياب"/><div className="attendance-toolbar"><select className="form-select" style={{maxWidth:220}} value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">كل الجلسات</option><option value="open">مفتوحة</option><option value="closed">مغلقة</option></select><span>عدد الجلسات: {shown.length}</span></div><div className="attendance-panel table-responsive"><table className="table align-middle"><thead><tr><th>التاريخ</th><th>المادة</th><th>النوع</th><th>الوقت</th><th>الحالة</th><th>الكشف</th></tr></thead><tbody>{shown.map(s=><tr key={s.id}><td>{s.date}</td><td>{s.course?.name}</td><td>{TYPE_LABEL[s.slot.type]||s.slot.type}</td><td dir="ltr">{s.slot.from} - {s.slot.to}</td><td>{s.status==='open'?'مفتوحة':s.status==='closed'?'مغلقة':'مجدولة'}</td><td><Link to={`/sessions/${encodeURIComponent(s.id)}`} className="btn-outline-navy">فتح الكشف</Link></td></tr>)}</tbody></table>{shown.length===0&&<p className="text-center text-muted py-4">لا توجد جلسات مسجلة حتى الآن.</p>}</div></div>}
