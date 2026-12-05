@@ -12,7 +12,7 @@
   --absent: #b3261e;   --absent-bg: #fde2e2;
   --pending: #5a6272;  --pending-bg: #ebedf2;
 
-  --sidebar-w: 250px;
+  --sidebar-w: 250px ;
 }
 
 body {
@@ -601,4 +601,127 @@ a.btn-navy, a.btn-outline-navy {
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 3rem;
+}
+
+/* Attendance workflow pages */
+.attendance-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  color: var(--navy)
+}
+
+.attendance-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  box-shadow: 0 2px 8px #14284b0a
+}
+
+.attendance-panel h2,
+.attendance-panel h3 {
+  font-weight: 700
+}
+
+.attendance-panel h3 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem
+}
+
+.qr-symbol {
+  font-size: 3.5rem;
+  color: var(--gold);
+  margin-bottom: .5rem
+}
+
+.attendance-panel:has(.qr-symbol) {
+  max-width: 720px;
+  margin: 1rem auto;
+  text-align: center;
+  border: 2px solid var(--gold);
+  padding: 2rem
+}
+
+.attendance-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .85rem 1rem
+}
+
+.attendance-stat {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem
+}
+
+.attendance-stat b {
+  font-size: 2rem
+}
+
+.attendance-stat span {
+  font-weight: 700;
+  color: #596273
+}
+
+.attendance-page .btn-navy {
+  font-family: inherit;
+  font-weight: 700
+}
+
+.attendance-page .btn-outline-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--navy);
+  border-radius: 8px;
+  padding: .55rem 1rem;
+  color: var(--navy);
+  background: #fff;
+  text-decoration: none;
+  font-family: inherit;
+  font-weight: 700
+}
+
+.attendance-page .table {
+  min-width: 650px
+}
+
+.attendance-page .table thead th {
+  background: var(--gold-soft);
+  white-space: nowrap
+}
+
+@media(max-width:767px) {
+  .attendance-page .attendance-panel {
+    padding: .85rem
+  }
+
+  .attendance-page .attendance-toolbar {
+    align-items: stretch
+  }
+
+  .attendance-page .attendance-toolbar>* {
+    max-width: 100% !important
+  }
+
+  .attendance-page form.d-flex {
+    flex-direction: column
+  }
+
+  .attendance-page .btn-navy,
+  .attendance-page .btn-outline-navy {
+    width: 100%
+  }
 }
