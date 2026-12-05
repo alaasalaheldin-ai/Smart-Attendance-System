@@ -10,6 +10,7 @@ import Session from './Pages/Session/Session'
 import Sessions from './Pages/Sessions/Sessions'
 import SessionDetails from './Pages/Sessions/SessionDetails'
 import Students from './Pages/Students/Students'
+import Cards from './Pages/Cards/Cards'
 import Courses from './Pages/Courses/Courses'
 import Schedule from './Pages/Schedule/Schedule'
 import Settings from './Pages/Settings/Settings'
@@ -17,7 +18,7 @@ import TermDetails from './Pages/Settings/TermDetails'
 
 const soon = (title) => <PageTitle title={title} subtitle="" />
 
-export default function App() {
+export default function App() { 
   return (
     <Routes>
       <Route element={<SetupLayout />}>
@@ -36,7 +37,7 @@ export default function App() {
         <Route path="/my-reports" element={soon('تقارير موادي')} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/students" element={<Students />} />
-        <Route path="/cards" element={soon('الكارنيهات')} />
+        <Route path="/cards" element={<Cards />} />
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/term/:id" element={<TermDetails />} />

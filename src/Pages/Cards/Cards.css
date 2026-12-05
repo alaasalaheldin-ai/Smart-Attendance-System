@@ -1,0 +1,88 @@
+.cards-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.cards-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cards-panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.cards-panel__title {
+  font-size: 1.35rem; font-weight: 800; margin: 0;
+  border-bottom: 2px solid var(--gold); padding-bottom: .25rem; align-self: flex-start;
+}
+.cards-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* تبويبات الاختيار */
+.cards-tabs { display: flex; gap: .5rem; }
+.cards-tabs__tab {
+  flex: 1; font-family: inherit; font-weight: 700; padding: .5rem;
+  background: var(--surface); color: var(--navy);
+  border: 1px solid var(--navy); border-radius: 10px;
+}
+.cards-tabs__tab[aria-selected='true'] { background: var(--navy); color: #fff; }
+.cards-picker__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
+.cards-check { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.cards-list { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
+.cards-list li { border-top: 1px solid var(--border); }
+.cards-list__row { display: flex; align-items: center; gap: .75rem; padding: .55rem .25rem; cursor: pointer; }
+.cards-list__avatar {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--gold-soft);
+  display: grid; place-items: center; font-weight: 700; flex: none;
+}
+.cards-list__name { font-weight: 700; flex: 1; }
+.cards-list__code { color: var(--pending); font-size: .85rem; direction: ltr; }
+.cards-list__empty { text-align: center; color: var(--pending); padding: 1rem; }
+
+/* وجه وضهر */
+.cards-sides { display: inline-flex; align-self: center; border: 1px solid var(--navy); border-radius: 10px; overflow: hidden; }
+.cards-sides button { font-family: inherit; font-weight: 700; border: 0; background: var(--surface); color: var(--navy); padding: .35rem 1.5rem; }
+.cards-sides button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+
+/* الكارنيه */
+.flip-card { width: 100%; aspect-ratio: 85.6 / 54; perspective: 1200px; container-type: inline-size; }
+.flip-card__inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s; }
+.flip-card__inner.is-flipped { transform: rotateY(180deg); }
+.flip-card__side { position: absolute; inset: 0; backface-visibility: hidden; }
+.flip-card__side--back { transform: rotateY(180deg); }
+
+.card-face {
+  position: relative; width: 100%; height: 100%; container-type: inline-size;
+  border-radius: 4cqw; background: var(--gold-soft) center / cover no-repeat;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.card-face > * { position: absolute; }
+.card-face__name, .card-face__code, .card-face__info { font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-face__code { direction: ltr; text-align: right; }
+.card-face__info { font-weight: 600; color: var(--pending); }
+.card-face__photo { border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-weight: 800; font-size: 9cqw; overflow: hidden; }
+.card-face__photo img { width: 100%; height: 100%; object-fit: cover; }
+.card-face__qr { background: var(--surface); border-radius: 2cqw; }
+
+.cards-preview { max-width: 460px; width: 100%; align-self: center; }
+.cards-preview__hint { text-align: center; color: var(--pending); margin: .75rem 0 0; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-3); max-height: 520px; overflow-y: auto; padding: .25rem; }
+
+.cards-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.cards-note { display: flex; gap: .5rem; align-items: center; background: #ececec; border-radius: 8px; padding: .6rem .8rem; margin: 0; font-size: .85rem; font-weight: 600; }
+.cards-count { align-self: center; margin: 0; background: var(--gold-soft); border-radius: 999px; padding: .4rem 1.2rem; font-weight: 700; }
+
+.cards-print { display: none; }
+
+@media (max-width: 991.98px) { .cards-layout { grid-template-columns: 1fr; } }
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body * { visibility: hidden; }
+  .cards-print, .cards-print * { visibility: visible; }
+  .cards-print { display: grid; grid-template-columns: repeat(2, 85.6mm); gap: 6mm; position: absolute; top: 0; inset-inline-start: 0; }
+  .cards-print .card-face { width: 85.6mm; height: 54mm; break-inside: avoid; border-radius: 3mm; }
+}
