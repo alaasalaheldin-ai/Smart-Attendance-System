@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Button from '../../Components/common/Button/Button'
 import ConfirmDialog from '../../Components/common/ConfirmDialog/ConfirmDialog'
 import DataTable from '../../Components/common/DataTable/DataTable'
 import Modal from '../../Components/common/Modal/Modal'
 import PageHeader from '../../Components/common/PageHeader/PageHeader'
-import StatusBadge from '../../Components/common/StatusBadge/StatusBadge'
 import { useSchedule } from '../../Context/useSchedule'
 import { useStudents } from '../../Context/useStudents'
 import { useTerms } from '../../Context/useTerms'
@@ -26,13 +25,6 @@ const SESSION_COLUMNS = [
   { key: 'time', header: 'الوقت', render: (s) => <span className="time-range">{s.from}–{s.to}</span> },
   { key: 'room', header: 'القاعة' },
   { key: 'group', header: 'الفرقة والتخصص', render: (s) => [s.year && `الفرقة ${YEAR_NAMES[s.year] ?? s.year}`, s.major].filter(Boolean).join(' • ') || 'الكل' },
-]
-
-const STUDENT_COLUMNS = [
-  { key: 'name', header: 'الطالب' },
-  { key: 'code', header: 'الكود الجامعي' },
-  { key: 'email', header: 'الإيميل', className: 'td-col-email' },
-  { key: 'status', header: 'الحالة', render: (s) => <StatusBadge status={s.status} /> },
 ]
 
 function download(fileName, content, type) {
