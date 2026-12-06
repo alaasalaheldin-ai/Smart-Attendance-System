@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import PageTitle from '../../Components/PageTitle'
 import { useStoreVersion } from '../../Services/useStore'
@@ -13,10 +13,13 @@ export default function Session() {
 }
 
 function SessionPage({ id }) {
-  useStoreVersion()
+  // رقم نسخة المخزن: أي كتابة بترفعه، ولازم يبقى في حساب القراءة عشان الصفحة
+  // ترسم تاني بعد ما الجلسة تفتح أو تتقفل أو يتسجل طالب.
+  const version = useStoreVersion()
 
   // الجلسة بتتقرا من المخزن في كل رسم، فمفيش بيانات قديمة عالقة من جلسة تانية
-  const data = getSessionView(id)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const data = useMemo(() => getSessionView(id), [id, version])
   const [late, setLate] = useState(() => data?.rec?.lateAfterMinutes ?? 15)
   const [code, setCode] = useState('')
   const [notice, setNotice] = useState(null)

@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react'
 import { StudentsContext } from './studentsContext'
 import { useTerms } from './useTerms'
 import { useStoreVersion } from '../Services/useStore'
@@ -20,25 +21,40 @@ import {
 export default function StudentsProvider({ children }) {
   const { currentTerm } = useTerms()
   const termId = currentTerm?.id ?? null
-  useStoreVersion()
+  // رقم نسخة المخزن: أي كتابة بترفعه. لازم يبقى جزء من حساب كل قراءة تحت،
+  // عشان الـ memo التلقائي ما يسيبهوش قيمة قديمة عالقة بعد أي تعديل.
+  const version = useStoreVersion()
 
-  const students = studentsInTerm(termId)
-  const courses = coursesWithSessions(termId)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const students = useMemo(() => studentsInTerm(termId), [termId, version])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const courses = useMemo(() => coursesWithSessions(termId), [termId, version])
 
   // { [courseId]: [{ studentId, method }] } — method: manual | auto
-  const enrollments = {}
-  allEnrollments().forEach((row) => {
-    if (!courses.some((course) => course.id === row.courseId)) return
-    if (!enrollments[row.courseId]) enrollments[row.courseId] = []
-    enrollments[row.courseId].push({ studentId: row.studentId, method: row.source ?? 'manual' })
-  })
+   
+  const enrollments = useMemo(() => {
+    const map = {}
+    allEnrollments().forEach((row) => {
+      if (!courses.some((course) => course.id === row.courseId)) return
+      if (!map[row.courseId]) map[row.courseId] = []
+      map[row.courseId].push({ studentId: row.studentId, method: row.source ?? 'manual' })
+    })
+    return map
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courses, version])
 
-  const api = {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const studentsOf = useCallback((id) => studentsInTerm(id), [version])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const coursesOf = useCallback((id) => coursesWithSessions(id), [version])
+
+   
+  const api = useMemo(() => ({
     students,
     courses,
     enrollments,
-    studentsOf: (id) => studentsInTerm(id),
-    coursesOf: (id) => coursesWithSessions(id),
+    studentsOf,
+    coursesOf,
     // courseId اختياري: لو اتبعت الطالب الجديد بيتضاف للمادة كمان
     addStudent: (values, courseId) => addStudentToStore({ ...values, year: Number(values.year) }, { termId, courseId }),
     updateStudent: (id, values) => updateStudentInStore(id, values),
@@ -48,7 +64,7 @@ export default function StudentsProvider({ children }) {
     importToCourse: (courseId, rows) => importToCourseInStore(courseId, rows, termId),
     replaceStudents: (id, rows) => replaceStudentsInStore(id, rows),
     clearStudents: (id) => clearStudentsInStore(id),
-  }
+  }), [students, courses, enrollments, studentsOf, coursesOf, termId])
 
   return <StudentsContext.Provider value={api}>{children}</StudentsContext.Provider>
 }
