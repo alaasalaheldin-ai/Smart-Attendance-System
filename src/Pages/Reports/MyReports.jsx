@@ -1,39 +1,27 @@
 import { useMemo, useState } from 'react'
 import PageTitle from '../../Components/PageTitle'
-import { read } from '../../Services/db'
 import { useTerms } from '../../Context/useTerms'
+import { useStoreVersion } from '../../Services/useStore'
+import { getCourseReport } from '../../Services/sessionService'
 
 export default function MyReports() {
   const { currentTerm } = useTerms()
   const [selectedCourse, setSelectedCourse] = useState('all')
+  const version = useStoreVersion()
 
-  const report = useMemo(() => {
-    const courses = read('courses').filter((course) => !currentTerm || course.termId === currentTerm.id)
-    const slots = read('slots')
-    const sessions = read('sessions')
-    const attendance = read('attendance')
-    const courseIds = new Set(courses.map((course) => course.id))
-    const termSlots = slots.filter((slot) => courseIds.has(slot.courseId))
-    const termSessions = sessions.filter((session) => {
-      const slot = termSlots.find((item) => item.id === session.slotId)
-      return slot && (session.status === 'open' || session.status === 'closed')
-    })
-    const rows = courses.map((course) => {
-      const courseSlotIds = new Set(termSlots.filter((slot) => slot.courseId === course.id).map((slot) => slot.id))
-      const courseSessions = termSessions.filter((session) => courseSlotIds.has(session.slotId))
-      const sessionIds = new Set(courseSessions.map((session) => session.id))
-      const records = attendance.filter((item) => sessionIds.has(item.sessionId))
-      const present = records.filter((item) => item.status === 'present').length
-      const late = records.filter((item) => item.status === 'late').length
-      const absent = records.filter((item) => item.status === 'absent').length
-      const decided = present + late + absent
-      return { course, sessions: courseSessions.length, present, late, absent, decided, rate: decided ? Math.round(((present + late) / decided) * 100) : 0 }
-    })
-    return rows
-  }, [currentTerm])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const report = useMemo(() => getCourseReport(currentTerm), [currentTerm, version])
 
   const visible = report.filter((row) => selectedCourse === 'all' || row.course.id === selectedCourse)
-  const totals = visible.reduce((sum, row) => ({ sessions: sum.sessions + row.sessions, present: sum.present + row.present, late: sum.late + row.late, absent: sum.absent + row.absent }), { sessions: 0, present: 0, late: 0, absent: 0 })
+  const totals = visible.reduce(
+    (sum, row) => ({
+      sessions: sum.sessions + row.sessions,
+      present: sum.present + row.present,
+      late: sum.late + row.late,
+      absent: sum.absent + row.absent,
+    }),
+    { sessions: 0, present: 0, late: 0, absent: 0 },
+  )
   const decided = totals.present + totals.late + totals.absent
   const rate = decided ? Math.round(((totals.present + totals.late) / decided) * 100) : 0
 
@@ -67,7 +55,7 @@ export default function MyReports() {
             {visible.map((row) => <tr key={row.course.id}><td>{row.course.name}</td><td>{row.sessions}</td><td>{row.present}</td><td>{row.late}</td><td>{row.absent}</td><td>{row.decided ? `${row.rate}%` : '—'}</td></tr>)}
           </tbody>
         </table>
-        {visible.length === 0 && <p className="text-center text-muted py-4 mb-0">لا توجد مواد مسجلة في الترم الحالي.</p>}
+        {visible.length === 0 && <p className="text-center text-muted mb-0">لا توجد مواد مسجلة في الترم الحالي.</p>}
         <small className="text-muted">النسبة محسوبة من سجلات الحضور المحسومة فقط، ولا تشمل الحالات المعلقة أو الجلسات التي لم تبدأ.</small>
       </section>
     </div>

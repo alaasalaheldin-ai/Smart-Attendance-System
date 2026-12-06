@@ -11,7 +11,7 @@ import { PRINT_BACK } from './cardTemplate'
 import './Cards.css'
 
 export default function Cards() {
-  const { students, enrollments } = useStudents()
+  const { students, courses, enrollments } = useStudents()
   const [selected, setSelected] = useState(() => new Set())
   const [focusId, setFocusId] = useState(null)
   const [flipped, setFlipped] = useState(false)
@@ -68,6 +68,7 @@ export default function Cards() {
         <div className="cards-layout">
           <StudentPicker
             students={students}
+            courses={courses}
             enrollments={enrollments}
             selected={selected}
             onToggle={toggle}

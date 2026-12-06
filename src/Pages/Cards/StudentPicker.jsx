@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import SearchInput from '../../Components/common/SearchInput/SearchInput'
 import Select from '../../Components/common/Select/Select'
-import { mockCourses } from '../Courses/mockCourses'
 import { YEARS, majorOptionsFor } from '../Students/studentOptions'
 
 const TABS = [
@@ -11,19 +10,19 @@ const TABS = [
 ]
 
 // panel اختيار الطلاب: التحديد نفسه بيتحفظ في الصفحة (selected)
-export default function StudentPicker({ students, enrollments, selected, onToggle, onToggleMany, onFocus }) {
+export default function StudentPicker({ students, courses = [], enrollments, selected, onToggle, onToggleMany, onFocus }) {
   const [tab, setTab] = useState('course')
-  const [courseCode, setCourseCode] = useState(mockCourses[0]?.code ?? '')
+  const [courseId, setCourseId] = useState(courses[0]?.id ?? '')
   const [year, setYear] = useState('')
   const [major, setMajor] = useState('')
   const [search, setSearch] = useState('')
 
   let pool
   if (tab === 'course') {
-    const ids = new Set((enrollments[courseCode] ?? []).map((e) => e.studentId))
+    const ids = new Set((enrollments[courseId] ?? []).map((e) => e.studentId))
     pool = students.filter((s) => ids.has(s.id))
   } else if (tab === 'group') {
-    pool = students.filter((s) => (!year || s.year === year) && (!major || s.major === major))
+    pool = students.filter((s) => (!year || String(s.year) === year) && (!major || s.major === major))
   } else {
     pool = students.filter((s) => selected.has(s.id))
   }
@@ -32,9 +31,9 @@ export default function StudentPicker({ students, enrollments, selected, onToggl
   const shown = pool.filter((s) => s.name.includes(query) || s.code.toLowerCase().includes(query))
   const allOn = shown.length > 0 && shown.every((s) => selected.has(s.id))
 
-  const courseOptions = mockCourses.map((c) => ({
-    value: c.code,
-    label: `${c.name} (${(enrollments[c.code] ?? []).length})`,
+  const courseOptions = courses.map((course) => ({
+    value: course.id,
+    label: `${course.name} (${(enrollments[course.id] ?? []).length})`,
   }))
   const yearOptions = [{ value: '', label: 'كل الفرق' }, ...YEARS]
   const majorOptions = [{ value: '', label: 'كل التخصصات' }, ...majorOptionsFor(students)]
@@ -59,7 +58,7 @@ export default function StudentPicker({ students, enrollments, selected, onToggl
       </div>
 
       {tab === 'course' && (
-        <Select label="المادة" value={courseCode} onChange={(e) => setCourseCode(e.target.value)} options={courseOptions} />
+        <Select label="المادة" value={courseId} onChange={(e) => setCourseId(e.target.value)} options={courseOptions} />
       )}
       {tab === 'group' && (
         <div className="cards-picker__row">

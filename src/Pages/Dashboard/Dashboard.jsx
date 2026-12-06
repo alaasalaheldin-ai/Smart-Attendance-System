@@ -54,15 +54,28 @@ export default function Dashboard() {
   if (!data) return <PageTitle title={title} />
 
   const { today, nowMinutes, holiday, week, todaySessions, openSession: open } = data
+  const staleOpen = data.staleOpen ?? []
   const dateLabel = new Date(today + 'T00:00:00').toLocaleDateString('ar-EG-u-nu-latn', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
   const subtitle = `${dateLabel} · ${termLabel(currentTerm)}`
 
+  // جلسة اتفتحت يوم فات واتنسيت مفتوحة: مالهاش علاقة بالنهارده، بس لازم تبان عشان تتقفل
+  const staleNotice = staleOpen.length > 0 && (
+    <div className="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
+      <i className="bi bi-exclamation-circle-fill" aria-hidden="true" />
+      <span className="flex-grow-1">
+        فيه جلسة مفتوحة من يوم {staleOpen[0].date} ({staleOpen[0].courseName}) لسه ما اتقفلتش.
+      </span>
+      <Link to={sessionLink(staleOpen[0])} className="btn btn-sm btn-outline-navy">افتحها واقفلها</Link>
+    </div>
+  )
+
   if (!open && todaySessions.length === 0) {
     return (
       <>
         <PageTitle title={title} subtitle={subtitle} />
+        {staleNotice}
         <EmptyState
           title={holiday ? 'النهارده إجازة' : 'مفيش جلسات النهارده'}
           text={holiday ? holiday.reason : 'تقدر تراجع جدولك الأسبوعي أو تدخل على كشوف الجلسات القديمة.'}
@@ -78,6 +91,7 @@ export default function Dashboard() {
   return (
     <>
       <PageTitle title={title} subtitle={subtitle} />
+      {staleNotice}
 
       {open && (
         <section className="open-card mb-4">

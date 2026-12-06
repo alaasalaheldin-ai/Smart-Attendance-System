@@ -1,46 +1,51 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
+import LoadingState from './Components/common/LoadingState/LoadingState'
 import MainLayout from './layouts/mainLayout'
 import SessionLayout from './layouts/sessionLayout'
 import SetupLayout from './layouts/setupLayout'
 
-import Setup from './Pages/Setup/Setup'
-import Dashboard from './Pages/Dashboard/Dashboard'
-import Session from './Pages/Session/Session'
-import Sessions from './Pages/Sessions/Sessions'
-import SessionDetails from './Pages/Sessions/SessionDetails'
-import Students from './Pages/Students/Students'
-import Attendance from './Pages/Attendance/Attendance'
-import MyReports from './Pages/Reports/MyReports'
-import Cards from './Pages/Cards/Cards'
-import Courses from './Pages/Courses/Courses'
-import Schedule from './Pages/Schedule/Schedule'
-import Settings from './Pages/Settings/Settings'
-import TermDetails from './Pages/Settings/TermDetails'
+// كل صفحة بتتحمّل وقت ما تفتح، عشان ملف البداية يفضل صغير
+const Setup = lazy(() => import('./Pages/Setup/Setup'))
+const Dashboard = lazy(() => import('./Pages/Dashboard/Dashboard'))
+const Session = lazy(() => import('./Pages/Session/Session'))
+const Sessions = lazy(() => import('./Pages/Sessions/Sessions'))
+const SessionDetails = lazy(() => import('./Pages/Sessions/SessionDetails'))
+const Students = lazy(() => import('./Pages/Students/Students'))
+const Attendance = lazy(() => import('./Pages/Attendance/Attendance'))
+const MyReports = lazy(() => import('./Pages/Reports/MyReports'))
+const Cards = lazy(() => import('./Pages/Cards/Cards'))
+const Courses = lazy(() => import('./Pages/Courses/Courses'))
+const Schedule = lazy(() => import('./Pages/Schedule/Schedule'))
+const Settings = lazy(() => import('./Pages/Settings/Settings'))
+const TermDetails = lazy(() => import('./Pages/Settings/TermDetails'))
 
-export default function App() { 
+export default function App() {
   return (
-    <Routes>
-      <Route element={<SetupLayout />}>
-        <Route path="/setup" element={<Setup />} />
-      </Route>
+    <Suspense fallback={<LoadingState />}>
+      <Routes>
+        <Route element={<SetupLayout />}>
+          <Route path="/setup" element={<Setup />} />
+        </Route>
 
-      <Route element={<SessionLayout />}>
-        <Route path="/session/:id" element={<Session />} />
-      </Route>
+        <Route element={<SessionLayout />}>
+          <Route path="/session/:id" element={<Session />} />
+        </Route>
 
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/sessions" element={<Sessions />} />
-        <Route path="/sessions/:id" element={<SessionDetails />} />
-        <Route path="/attendance" element={<Attendance />} />
-        <Route path="/my-reports" element={<MyReports />} />
-        <Route path="/courses" element={<Courses />} />
-        <Route path="/students" element={<Students />} />
-        <Route path="/cards" element={<Cards />} />
-        <Route path="/schedule" element={<Schedule />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/term/:id" element={<TermDetails />} />
-      </Route>
-    </Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/sessions" element={<Sessions />} />
+          <Route path="/sessions/:id" element={<SessionDetails />} />
+          <Route path="/attendance" element={<Attendance />} />
+          <Route path="/my-reports" element={<MyReports />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/students" element={<Students />} />
+          <Route path="/cards" element={<Cards />} />
+          <Route path="/schedule" element={<Schedule />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/term/:id" element={<TermDetails />} />
+        </Route>
+      </Routes>
+    </Suspense>
   )
 }

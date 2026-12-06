@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import { TermContext } from './termContext'
-
-const KEY = 'attendance.terms'
-const EMPTY = { terms: [], currentId: null }
-
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) ?? EMPTY } catch { return EMPTY }
-}
+import { readTerms, writeTerms } from '../Services/termsStore'
 
 // بيحتفظ بكل الترمات والترم الحالي
 export default function TermProvider({ children }) {
-  const [state, setState] = useState(load)
+  // بنقرا الفصول، ولو المتخزن مش على الشكل الصح بنبدأ من الأول بدل ما الصفحة تقع
+  const [state, setState] = useState(readTerms)
 
   function persist(next) {
     setState(next)
-    try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* ignore */ }
+    writeTerms(next)
   }
 
   // ترم جديد بيتضاف ويبقى هو الحالي
@@ -33,7 +28,7 @@ export default function TermProvider({ children }) {
     persist({ ...state, terms: state.terms.map((t) => (t.id === id ? { ...t, ...values } : t)) })
   }
 
-  const terms = [...state.terms].sort((a, b) => b.startDate.localeCompare(a.startDate))
+  const terms = [...state.terms].sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)))
   const currentTerm = state.terms.find((t) => t.id === state.currentId) ?? null
 
   return (

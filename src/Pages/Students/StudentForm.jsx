@@ -26,6 +26,7 @@ export default function StudentForm({ id, initial, takenCodes, yearOptions, majo
       ...values,
       name: values.name.trim().replace(/\s+/g, ' '),
       code: toEnglishDigits(values.code.trim()),
+      year: Number(values.year),
       email: values.email.trim(),
     }
     const next = {}
