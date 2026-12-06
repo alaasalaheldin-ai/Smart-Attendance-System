@@ -1,0 +1,179 @@
+/* ===== شاشة البداية ===== */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--cream);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity .52s ease, visibility .52s ease;
+}
+.splash--leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* التصميم مبني على مقاس 1280x800 وبيتكبّر بنفس النسب */
+.splash-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+
+.splash-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* الأشكال الزخرفية */
+.splash .bin {
+  direction: ltr;
+  text-anchor: start;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  fill: #14284b;
+  fill-opacity: .15;
+}
+.splash .code {
+  direction: ltr;
+  text-anchor: start;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 32px;
+  fill: #14284b;
+  fill-opacity: .15;
+}
+.splash .math {
+  direction: ltr;
+  text-anchor: start;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  fill: #14284b;
+  fill-opacity: .15;
+}
+.splash .bin2 {
+  direction: ltr;
+  text-anchor: start;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  fill: #f6ead2;
+  fill-opacity: .22;
+}
+.splash .code2 {
+  direction: ltr;
+  text-anchor: start;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 32px;
+  fill: #f6ead2;
+  fill-opacity: .22;
+}
+
+/* الشعار */
+.splash-mark {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 70px;
+  width: 210px;
+  z-index: 3;
+  filter: drop-shadow(0 14px 22px rgba(20, 40, 75, .20));
+}
+
+/* النصوص */
+.splash-ar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 324px;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 1.35;
+  color: #14284b;
+  z-index: 3;
+}
+.splash-en {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 386px;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 7px;
+  text-indent: 7px;
+  color: rgba(20, 40, 75, .55);
+  z-index: 3;
+}
+.splash-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 560px;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  font-size: 50px;
+  line-height: 1;
+  color: #faf6ee;
+  z-index: 3;
+}
+.splash-rule {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 632px;
+  width: 300px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(200, 150, 46, 0), #c8962e 30%, #f6ead2 50%, #c8962e 70%, rgba(200, 150, 46, 0));
+  z-index: 3;
+}
+.splash-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 654px;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.4;
+  color: #f6ead2;
+  z-index: 3;
+}
+
+/* الشريط الدهبي: يبدأ شفاف ويمتلي دهبي من الشمال لليمين */
+.splash-bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 56px;
+  width: 260px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(250, 246, 238, .16);
+  overflow: hidden;
+  z-index: 3;
+}
+.splash-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: block;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c8962e, #f6ead2 55%, #c8962e);
+  box-shadow: 0 0 10px rgba(200, 150, 46, .55);
+  will-change: width;
+}
