@@ -1,108 +1,70 @@
-import { useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { StudentsContext } from './studentsContext'
-import { loadStudents, rebuildStudents, saveStudents, studentsOf } from '../Utils/studentStore'
 import { useTerms } from './useTerms'
+import { useStoreVersion } from '../Services/useStore'
+import { coursesWithSessions } from '../Services/scheduleService'
+import {
+  addStudent as addStudentToStore,
+  addToCourse as addToCourseInStore,
+  clearStudents as clearStudentsInStore,
+  importToCourse as importToCourseInStore,
+  removeFromCourse as removeFromCourseInStore,
+  removeStudent as removeStudentInStore,
+  replaceStudents as replaceStudentsInStore,
+  studentsInTerm,
+  allEnrollments,
+  updateStudent as updateStudentInStore,
+} from '../Services/studentsService'
 
-const nextIdOf = (students) => Math.max(0, ...students.map((s) => Number(s.id) || 0)) + 1
-
-// نسخة واحدة من الطلاب لكل الصفحات، لكل ترم طلابه
+// الطلاب والمواد: قارئ واحد للمخزن، فصفحة الطلاب والمواد والكارنيهات والفصل
+// كلهم بيشوفوا نفس البيانات اللي الجلسات والحضور بيقروا منها.
 export default function StudentsProvider({ children }) {
   const { currentTerm } = useTerms()
   const termId = currentTerm?.id ?? null
-  const [all, setAll] = useState(() => loadStudents(termId))
+  // رقم نسخة المخزن: أي كتابة بترفعه. لازم يبقى جزء من حساب كل قراءة تحت،
+  // عشان الـ memo التلقائي ما يسيبهوش قيمة قديمة عالقة بعد أي تعديل.
+  const version = useStoreVersion()
 
-  const current = studentsOf(all, termId)
-  const { students, enrollments } = current
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const students = useMemo(() => studentsInTerm(termId), [termId, version])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const courses = useMemo(() => coursesWithSessions(termId), [termId, version])
 
-  function commitFor(id, next) {
-    const map = { ...all, [id ?? 'pending']: next }
-    setAll(map)
-    saveStudents(map)
-  }
-
-  const commit = (next) => commitFor(termId, next)
-  const of = (id) => studentsOf(all, id)
-
-  // courseCode اختياري: لو اتبعت الطالب الجديد بيتضاف للمادة كمان
-  function addStudent(values, courseCode) {
-    const id = nextIdOf(students)
-    commit({
-      students: [...students, { ...values, id, status: 'active' }],
-      enrollments: courseCode
-        ? { ...enrollments, [courseCode]: [...(enrollments[courseCode] ?? []), { studentId: id, method: 'manual' }] }
-        : enrollments,
+  // { [courseId]: [{ studentId, method }] } — method: manual | auto
+   
+  const enrollments = useMemo(() => {
+    const map = {}
+    allEnrollments().forEach((row) => {
+      if (!courses.some((course) => course.id === row.courseId)) return
+      if (!map[row.courseId]) map[row.courseId] = []
+      map[row.courseId].push({ studentId: row.studentId, method: row.source ?? 'manual' })
     })
-  }
+    return map
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courses, version])
 
-  function updateStudent(id, values) {
-    commit({ ...current, students: students.map((s) => (s.id === id ? { ...s, ...values } : s)) })
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const studentsOf = useCallback((id) => studentsInTerm(id), [version])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const coursesOf = useCallback((id) => coursesWithSessions(id), [version])
 
-  // حذف الطالب بيشيله من كل المواد كمان
-  function removeStudent(id) {
-    const cleaned = Object.fromEntries(
-      Object.entries(enrollments).map(([code, list]) => [code, list.filter((e) => e.studentId !== id)]),
-    )
-    commit({ students: students.filter((s) => s.id !== id), enrollments: cleaned })
-  }
+   
+  const api = useMemo(() => ({
+    students,
+    courses,
+    enrollments,
+    studentsOf,
+    coursesOf,
+    // courseId اختياري: لو اتبعت الطالب الجديد بيتضاف للمادة كمان
+    addStudent: (values, courseId) => addStudentToStore({ ...values, year: Number(values.year) }, { termId, courseId }),
+    updateStudent: (id, values) => updateStudentInStore(id, values),
+    removeStudent: (id) => removeStudentInStore(id),
+    addToCourse: (courseId, studentId) => addToCourseInStore(courseId, studentId),
+    removeFromCourse: (courseId, studentId) => removeFromCourseInStore(courseId, studentId),
+    importToCourse: (courseId, rows) => importToCourseInStore(courseId, rows, termId),
+    replaceStudents: (id, rows) => replaceStudentsInStore(id, rows),
+    clearStudents: (id) => clearStudentsInStore(id),
+  }), [students, courses, enrollments, studentsOf, coursesOf, termId])
 
-  function setCourseList(code, list) {
-    commit({ ...current, enrollments: { ...enrollments, [code]: list } })
-  }
-
-  function addToCourse(code, studentId) {
-    setCourseList(code, [...(enrollments[code] ?? []), { studentId, method: 'manual' }])
-  }
-
-  function removeFromCourse(code, studentId) {
-    setCourseList(code, (enrollments[code] ?? []).filter((e) => e.studentId !== studentId))
-  }
-
-  // rows جاية من analyzeRows بعد ما اتأكدنا إن مفيش أخطاء
-  function importToCourse(code, rows) {
-    const nextStudents = [...students]
-    const nextList = [...(enrollments[code] ?? [])]
-    let id = nextIdOf(students)
-
-    for (const row of rows) {
-      const index = nextStudents.findIndex((s) => s.code === row.code)
-      const studentId = index === -1 ? id++ : nextStudents[index].id
-      if (index === -1) nextStudents.push({ ...row, id: studentId, status: 'active' })
-      else nextStudents[index] = { ...nextStudents[index], ...row, email: row.email || nextStudents[index].email }
-      if (!nextList.some((e) => e.studentId === studentId)) nextList.push({ studentId, method: 'manual' })
-    }
-
-    commit({ students: nextStudents, enrollments: { ...enrollments, [code]: nextList } })
-  }
-
-  // استبدال قايمة طلاب ترم بقايمة جديدة (صفحة الترم)
-  function replaceStudents(id, rows) {
-    commitFor(id, rebuildStudents(rows, of(id)))
-  }
-
-  // حذف قايمة طلاب ترم
-  function clearStudents(id) {
-    commitFor(id, { students: [], enrollments: {} })
-  }
-
-  return (
-    <StudentsContext.Provider
-      value={{
-        students,
-        enrollments,
-        studentsOf: of,
-        addStudent,
-        updateStudent,
-        removeStudent,
-        addToCourse,
-        removeFromCourse,
-        setCourseList,
-        importToCourse,
-        replaceStudents,
-        clearStudents,
-      }}
-    >
-      {children}
-    </StudentsContext.Provider>
-  )
+  return <StudentsContext.Provider value={api}>{children}</StudentsContext.Provider>
 }

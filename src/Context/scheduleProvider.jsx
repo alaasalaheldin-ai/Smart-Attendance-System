@@ -1,54 +1,55 @@
-import { useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ScheduleContext } from './scheduleContext'
-import { loadSchedulesFor, saveSchedules, scheduleOf, seedSchedule } from '../Utils/scheduleStore'
 import { useTerms } from './useTerms'
+import { useHealth, useStoreVersion } from '../Services/useStore'
+import { repair, repairAll } from '../Services/health'
+import {
+  addHoliday, addSession, cancelSession, clearSchedule, loadView, removeHoliday, removeSession,
+  replaceSessionsFromView, restoreSession, updateSession,
+} from '../Services/scheduleService'
 
-const uid = (p) => p + Date.now() + Math.floor(Math.random() * 1000)
+const SCHEDULE_KEYS = ['courses', 'slots', 'holidays', 'cancelled']
 const EMPTY = { sessions: [], holidays: [], cancelled: [] }
 
-// الجدول والإجازات والجلسات الملغية، لكل ترم جدوله. متخزنة محليًا (localStorage) ومفيش سيرفر
+// الجدول والإجازات والجلسات الملغية لكل ترم — نفس مخزن الرئيسية وصفحة الحضور
 export default function ScheduleProvider({ children }) {
   const { currentTerm } = useTerms()
   const termId = currentTerm?.id ?? null
+  // رقم نسخة المخزن: أي كتابة بترفعه. لازم يبقى جزء من حساب كل حاجة بتتقرا من المخزن،
+  // لأن React Compiler بيعمل memo تلقائي للقراءة، ولو النسخة مش موجودة في الحساب
+  // القيمة القديمة بتفضل عالقة لحد ما الصفحة تتعمل لها reload.
+  const version = useStoreVersion()
 
-  // لو الداتا بايظة بنخزن الخطأ ونسيب صفحة الرئيسية تعرضه
-  const [state, setState] = useState(() => {
-    try { return { all: loadSchedulesFor(termId), error: null } } catch (error) { return { all: {}, error } }
-  })
+  const issues = useHealth()
+  const error = issues.find((issue) => SCHEDULE_KEYS.includes(issue.name)) ?? null
 
-  const data = state.error ? EMPTY : scheduleOf(state.all, termId)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const data = useMemo(() => (error ? EMPTY : loadView(termId)), [termId, error, version])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scheduleOf = useCallback((id) => loadView(id), [version])
 
-  function commitFor(id, next) {
-    const all = { ...state.all, [id ?? 'pending']: next }
-    setState({ all, error: null })
-    try { saveSchedules(all) } catch { /* ignore */ }
-  }
-
-  const commit = (next) => commitFor(termId, next)
-  const of = (id) => (state.error ? EMPTY : scheduleOf(state.all, id))
-
-  const api = {
+   
+  const api = useMemo(() => ({
     data,
-    error: state.error,
-    reload() {
-      try { setState({ all: loadSchedulesFor(termId), error: null }) } catch (error) { setState({ all: {}, error }) }
+    error,
+    // الجدول البايظ بيتشال (نسخة منه محفوظة في .corrupt) وبتبدأي من جديد
+    reset() {
+      const broken = issues.filter((issue) => SCHEDULE_KEYS.includes(issue.name))
+      if (broken.length) broken.forEach((issue) => repair(issue.name))
+      else repairAll()
     },
-    // جدول أي ترم (صفحة الترم بتعدل على ترم مش شرط يكون الحالي)
-    scheduleOf: of,
-    // استرجاع الجدول الابتدائي للترم الحالي لو الداتا بايظة أو اتلغبطت
-    reset() { commitFor(termId, seedSchedule()) },
-    replaceSessions: (id, sessions) => commitFor(id, { ...of(id), sessions, cancelled: [] }),
-    clearSchedule: (id) => commitFor(id, { ...of(id), sessions: [], cancelled: [] }),
-    addSession: (s) => commit({ ...data, sessions: [...data.sessions, { ...s, id: uid('s') }] }),
-    updateSession: (id, s) => commit({ ...data, sessions: data.sessions.map((x) => (x.id === id ? { ...x, ...s } : x)) }),
-    removeSession: (id) => commit({
-      ...data, sessions: data.sessions.filter((x) => x.id !== id), cancelled: data.cancelled.filter((c) => c.sessionId !== id),
-    }),
-    addHoliday: (h) => commit({ ...data, holidays: [...data.holidays, { ...h, id: uid('h') }] }),
-    removeHoliday: (id) => commit({ ...data, holidays: data.holidays.filter((h) => h.id !== id) }),
-    cancelSession: (c) => commit({ ...data, cancelled: [...data.cancelled, { ...c, id: uid('c') }] }),
-    restoreSession: (id) => commit({ ...data, cancelled: data.cancelled.filter((c) => c.id !== id) }),
-  }
+    // جدول أي ترم (صفحة الفصل بتعدل على ترم مش شرط يكون الحالي)
+    scheduleOf,
+    replaceSessions: (id, rows) => replaceSessionsFromView(id, rows),
+    clearSchedule: (id) => clearSchedule(id),
+    addSession: (values) => addSession(termId, values),
+    updateSession: (id, values) => updateSession(termId, id, values),
+    removeSession: (id) => removeSession(id),
+    addHoliday: (holiday) => addHoliday(holiday),
+    removeHoliday: (id) => removeHoliday(id),
+    cancelSession: (item) => cancelSession(item),
+    restoreSession: (id) => restoreSession(id),
+  }), [data, error, issues, scheduleOf, termId])
 
   return <ScheduleContext.Provider value={api}>{children}</ScheduleContext.Provider>
 }

@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "electron:build": "npm run build && electron-builder"
+    "electron:build": "npm run build && electron-builder",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fontsource/cairo": "^5.3.0",

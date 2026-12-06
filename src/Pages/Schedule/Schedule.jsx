@@ -6,7 +6,7 @@ import Modal from '../../Components/common/Modal/Modal'
 import { useSchedule } from '../../Context/useSchedule'
 import { useTerms } from '../../Context/useTerms'
 import { MONTHS, WEEK_DAYS, dayName, fromISO, longDate, toISO } from '../../Utils/dates'
-import { findConflict } from '../../Services/scheduleAdapter'
+import { findConflict } from '../../Services/scheduleService'
 import { termLabel } from '../../Utils/terms'
 import './Schedule.css'
 
@@ -21,7 +21,7 @@ function SessionsTab() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const badTime = form.from >= form.to
-  const conflict = badTime ? null : findConflict(data, form, editing?.id)
+  const conflict = badTime ? null : findConflict(data.sessions, form, editing?.id)
   const canSave = form.name.trim() && form.room.trim() && !badTime && !conflict
 
   function save(e) {
@@ -187,7 +187,7 @@ function HolidaysTab() {
             </select>
           </label>
           <label className="d-block mt-2">السبب<input className="form-control" value={c.reason} onChange={(e) => setC({ ...c, reason: e.target.value })} /></label>
-          <Button variant="danger" disabled={!session || !c.date} onClick={() => { cancelSession({ ...c, reason: c.reason.trim() }); setC({ sessionId: '', date: '', reason: '' }) }}>إلغاء الجلسة</Button>
+          <Button className="mt-3" variant="danger" disabled={!session || !c.date} onClick={() => { cancelSession({ ...c, reason: c.reason.trim() }); setC({ sessionId: '', date: '', reason: '' }) }}>إلغاء الجلسة</Button>
         </section>
       </div>
 
@@ -228,8 +228,8 @@ export default function Schedule() {
     return (
       <div className="sch-card text-center" role="alert">
         <h2>الجدول المحلي بايظ</h2>
-        <p>مش قادرين نقرأ بيانات الجدول المخزنة على الجهاز.</p>
-        <Button variant="danger" onClick={reset}>استرجاع الجدول الابتدائي</Button>
+        <p>مش قادرين نقرأ بيانات الجدول المخزنة على الجهاز. نسخة من البيانات البايظة اتحفظت، وتقدري تمسحيها وتكملي.</p>
+        <Button variant="danger" onClick={reset}>امسح الجدول البايظ</Button>
       </div>
     )
   }

@@ -63,19 +63,19 @@ export async function parseStudents(file, existing = [], knownMajors = []) {
   const problem = sheetProblem(rows, STUDENT_HEADERS[0])
   if (problem) return { students: [], errors: [problem], warnings: [], toAdd: 0, toUpdate: 0, toSkip: 0 }
 
-  const byCode = new Map(existing.map((s) => [s.universityCode, s]))
+  const byCode = new Map(existing.map((s) => [s.code ?? s.universityCode, s]))
   const seen = new Set()
   const errors = []
   const students = []
   rows.slice(1).forEach(({ line, cells }) => {
     if (blank(cells)) return
     const c = (i) => asText(cells[i])
-    const s = { name: c(0), universityCode: c(1).toUpperCase(), year: Number(c(2)), major: c(3), email: c(4) }
+    const s = { name: c(0), code: c(1).toUpperCase(), year: Number(c(2)), major: c(3), email: c(4) }
     const bad = (msg) => errors.push(`صف ${line}: ${msg}`)
     if (!s.name) bad('الاسم ناقص')
-    if (!s.universityCode) bad('الكود الجامعي ناقص')
-    else if (seen.has(s.universityCode)) bad(`الكود الجامعي مكرر في الملف (${s.universityCode})`)
-    seen.add(s.universityCode)
+    if (!s.code) bad('الكود الجامعي ناقص')
+    else if (seen.has(s.code)) bad(`الكود الجامعي مكرر في الملف (${s.code})`)
+    seen.add(s.code)
     if (!Number.isInteger(s.year) || s.year < 1 || s.year > 4) bad('الفرقة لازم تكون رقم من 1 لـ 4')
     if (!s.major) bad('التخصص ناقص')
     students.push(s)
@@ -86,7 +86,7 @@ export async function parseStudents(file, existing = [], knownMajors = []) {
   let toUpdate = 0
   let toSkip = 0
   students.forEach((s) => {
-    const old = byCode.get(s.universityCode)
+    const old = byCode.get(s.code)
     if (!old) toAdd++
     else if (old.name === s.name && old.year === s.year && old.major === s.major && (!s.email || old.email === s.email)) toSkip++
     else toUpdate++

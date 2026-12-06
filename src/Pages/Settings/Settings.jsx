@@ -8,6 +8,7 @@ import { useSchedule } from '../../Context/useSchedule'
 import { useTerms } from '../../Context/useTerms'
 import { useUser } from '../../Context/useUser'
 import { fromISO, toISO } from '../../Utils/dates'
+import { collectBackup, isAppKey, lastBackupDate, markSaved, restoreBackup } from '../../Services/backupService'
 import { roleLabels } from '../../Utils/roles'
 import { defaultTerm, semesterLabel, termLabel } from '../../Utils/terms'
 import './Settings.css'
@@ -15,9 +16,14 @@ import './Settings.css'
 const ROLES = Object.entries(roleLabels)
 const ROLE_ICONS = { doctor: 'bi-mortarboard-fill', assistant: 'bi-people-fill' }
 const SEMESTERS = Object.entries(semesterLabel)
-const LAST_BACKUP = 'attendance.backup.last'
 
 const dayMonthYear = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
+
+// تاريخ آخر نسخة بيتعرض بس لو رقمه صح، عشان قيمة قديمة ما توقفش الصفحة
+function formatDay(iso) {
+  if (!iso) return 'مفيش'
+  try { return dayMonthYear.format(fromISO(iso)) } catch { return iso }
+}
 
 // بياناتي: بتتعرض للعرض بس، والتعديل بيظهر الفورم
 function ProfileCard() {
@@ -183,18 +189,16 @@ function TermCard() {
 }
 
 function BackupCard() {
-  const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP))
+  const [last, setLast] = useState(() => lastBackupDate())
   const [pending, setPending] = useState(null)
   const [error, setError] = useState('')
   const fileRef = useRef(null)
 
+  // بنحفظ كل مفتاح زي ما هو نص، وبيرجع زي ما هو وقت الاستعادة
   function exportBackup() {
-    const data = {}
-    Object.keys(localStorage).filter((k) => k.startsWith('attendance.')).forEach((k) => {
-      try { data[k] = JSON.parse(localStorage.getItem(k)) } catch { data[k] = localStorage.getItem(k) }
-    })
+    const payload = collectBackup()
 
-    const blob = new Blob([JSON.stringify({ app: 'smart-attendance', savedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -204,9 +208,7 @@ function BackupCard() {
     link.remove()
     URL.revokeObjectURL(url)
 
-    const today = toISO(new Date())
-    try { localStorage.setItem(LAST_BACKUP, today) } catch { /* ignore */ }
-    setLast(today)
+    setLast(markSaved())
   }
 
   function pick(e) {
@@ -221,7 +223,7 @@ function BackupCard() {
         const parsed = JSON.parse(String(reader.result))
         const data = parsed?.data ?? parsed
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad shape')
-        const keys = Object.keys(data).filter((k) => k.startsWith('attendance.'))
+        const keys = Object.keys(data).filter(isAppKey)
         if (!keys.length) throw new Error('no attendance data')
         setPending({ data, keys })
       } catch {
@@ -231,10 +233,14 @@ function BackupCard() {
     reader.readAsText(file)
   }
 
-  // الاستعادة بترجّع كل حاجة زي ما كانت وقت النسخة
+  // الاستعادة بترجّع كل حاجة زي ما كانت وقت النسخة (نفس النص، من غير تحويل تاني)
   function restore() {
-    Object.keys(localStorage).filter((k) => k.startsWith('attendance.')).forEach((k) => localStorage.removeItem(k))
-    pending.keys.forEach((k) => localStorage.setItem(k, JSON.stringify(pending.data[k])))
+    const result = restoreBackup(pending.data)
+    if (!result.ok) {
+      setPending(null)
+      setError(result.error)
+      return
+    }
     window.location.reload()
   }
 
@@ -252,7 +258,7 @@ function BackupCard() {
       </div>
 
       <p className="set-note"><i className="bi bi-hdd-fill" aria-hidden="true" /> كل بياناتك متخزنة على الجهاز ده بس. اعمل نسخة احتياطية بشكل دوري.</p>
-      <p className="set-last"><i className="bi bi-calendar3" aria-hidden="true" /> آخر نسخة: {last ? dayMonthYear.format(fromISO(last)) : 'مفيش'}</p>
+      <p className="set-last"><i className="bi bi-calendar3" aria-hidden="true" /> آخر نسخة: {formatDay(last)}</p>
       {error && <div className="set-alert" role="alert">{error}</div>}
 
       <ConfirmDialog
@@ -269,6 +275,7 @@ function BackupCard() {
 
 function ResetCard() {
   const { reset } = useSchedule()
+  const navigate = useNavigate()
   const [confirm, setConfirm] = useState(null) // 'schedule' | 'all'
 
   function run() {
@@ -278,7 +285,7 @@ function ResetCard() {
       return
     }
     // مسح كل بيانات التطبيق المحلية والرجوع لشاشة البداية
-    Object.keys(localStorage).filter((k) => k.startsWith('attendance.')).forEach((k) => localStorage.removeItem(k))
+    Object.keys(localStorage).filter(isAppKey).forEach((k) => localStorage.removeItem(k))
     window.location.hash = '#/setup'
     window.location.reload()
   }
@@ -286,6 +293,10 @@ function ResetCard() {
   return (
     <section className="set-card">
       <div className="set-card__head"><h2>بيانات التطبيق</h2></div>
+      <div className="set-row">
+        <div><strong>إعادة الإعداد</strong><span>تفتح شاشة البداية تاني من غير ما تمسح أي بيانات، لو عايزة ترفعي جدول أو طلاب من الأول.</span></div>
+        <Button variant="outline" size="small" onClick={() => navigate('/setup')}>إعادة الإعداد</Button>
+      </div>
       <div className="set-row">
         <div><strong>استرجاع الجدول الابتدائي</strong><span>بيمسح تعديلات جدول الفصل الحالي ويرجّع جدول الـ Excel الأصلي.</span></div>
         <Button variant="outline" size="small" onClick={() => setConfirm('schedule')}>استرجاع</Button>

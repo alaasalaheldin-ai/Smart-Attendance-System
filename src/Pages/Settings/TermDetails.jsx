@@ -364,7 +364,7 @@ export default function TermDetails() {
 
   const isCurrent = currentTerm?.id === term.id
   const sessions = scheduleOf(term.id).sessions
-  const students = studentsOf(term.id).students
+  const students = studentsOf(term.id)
 
   return (
     <div className="term-details">

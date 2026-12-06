@@ -35,9 +35,9 @@ export default function Students() {
 
   const query = search.trim().toLowerCase()
   const visible = students.filter((s) =>
-    (!year || s.year === year) &&
+    (!year || String(s.year) === year) &&
     (!major || s.major === major) &&
-    (s.name.includes(query) || s.code.toLowerCase().includes(query)))
+    (s.name.toLowerCase().includes(query) || s.code.toLowerCase().includes(query)))
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages) // لو حذفنا آخر طالب في الصفحة
@@ -50,7 +50,7 @@ export default function Students() {
   const inYear = students.filter((s) => !year || s.year === year)
   const yearChips = [
     { value: '', label: 'الكل', count: inMajor.length },
-    ...YEARS.map((y) => ({ ...y, count: inMajor.filter((s) => s.year === y.value).length })),
+    ...YEARS.map((y) => ({ ...y, count: inMajor.filter((s) => String(s.year) === y.value).length })),
   ]
   const majorChips = [
     { value: '', label: 'الكل' },
@@ -122,7 +122,7 @@ export default function Students() {
       >
         <StudentForm
           id="student-form"
-          initial={editing?.id ? editing : null}
+          initial={editing?.id ? { ...editing, year: String(editing.year) } : null}
           takenCodes={students.filter((s) => s.id !== editing?.id).map((s) => s.code)}
           yearOptions={YEARS}
           majorOptions={majors}

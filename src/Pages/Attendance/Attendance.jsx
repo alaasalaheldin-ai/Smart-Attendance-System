@@ -3,20 +3,20 @@ import { Navigate } from 'react-router-dom'
 import PageTitle from '../../Components/PageTitle'
 import EmptyState from '../../Components/EmptyState'
 import { useTerms } from '../../Context/useTerms'
-import { getDashboard, toMinutes } from '../../Services/sessionService'
-
+import { getDashboard, pickAttendanceSession } from '../../Services/sessionService'
 
 export default function Attendance() {
   const { currentTerm } = useTerms()
-  const [target, setTarget] = useState(undefined) 
+  const [target, setTarget] = useState(undefined)
 
   useEffect(() => {
     let alive = true
-    getDashboard(currentTerm).then((d) => {
+    getDashboard(currentTerm).then((data) => {
       if (!alive) return
-      const next = d.todaySessions.find((s) => s.status === 'scheduled' && toMinutes(s.to) > d.nowMinutes)
-      const s = d.openSession ?? next
-      setTarget(s ? s.id : null)
+      // المفتوحة الأول، وبعدين اللي لسه ما اتقفلتش، وبعدين آخر جلسة في اليوم —
+      // فمهما كان الوقت، لو فيه جلسة النهارده بتفتح
+      const session = pickAttendanceSession(data)
+      setTarget(session ? session.id : null)
     })
     return () => { alive = false }
   }, [currentTerm])

@@ -45,14 +45,14 @@ export default function Courses() {
   const { courses, registry, studentsOf, addToCourse, createInCourse, removeFromCourse, importToCourse } = useCourseData()
   const { currentTerm } = useTerms()
 
-  const [selectedCode, setSelectedCode] = useState(courses[0]?.code)
+  const [selectedId, setSelectedId] = useState(courses[0]?.id)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [dialog, setDialog] = useState(null) // 'add' | 'import' | null
   const [removing, setRemoving] = useState(null)
 
-  const course = courses.find((c) => c.code === selectedCode)
-  const students = studentsOf(selectedCode)
+  const course = courses.find((c) => c.id === selectedId)
+  const students = studentsOf(selectedId)
   const query = toEnglishDigits(search.trim())
   const matches = students.filter((s) => s.name.includes(query) || s.code.includes(query))
   const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
@@ -67,17 +67,17 @@ export default function Courses() {
     setPage(1)
   }
 
-  function selectCourse(code) {
-    setSelectedCode(code)
+  function selectCourse(id) {
+    setSelectedId(id)
     changeSearch('')
   }
 
   function handleRemove() {
-    removeFromCourse(selectedCode, removing?.id)
+    removeFromCourse(selectedId, removing?.id)
     setRemoving(null)
   }
 
-  if (!course) return <PageHeader title="المواد وطلابها" description="مفيش مواد في الترم ده" />
+  if (!course) return <PageHeader title="المواد وطلابها" description="مفيش مواد في الترم ده لسه — ارفعي جدولك من صفحة الفصل" />
 
   return (
     <div className="subjects-page">
@@ -86,8 +86,8 @@ export default function Courses() {
       <div className="subjects-page__layout">
         <CourseList
           courses={courses}
-          selectedCode={selectedCode}
-          countOf={(code) => studentsOf(code).length}
+          selectedId={selectedId}
+          countOf={(id) => studentsOf(id).length}
           onSelect={selectCourse}
           note={`مواد ${currentTerm ? termLabel(currentTerm) : 'الترم الحالي'}، بتتضاف من ملف الجدول`}
         />
@@ -110,7 +110,7 @@ export default function Courses() {
             </div>
           </div>
 
-          <CourseSchedule key={course.code} course={course} />
+          <CourseSchedule key={course.id} course={course} />
 
           <SearchInput
             value={search}
@@ -148,8 +148,8 @@ export default function Courses() {
           courseName={course.name}
           students={registry}
           enrolled={students}
-          onAdd={(id) => { addToCourse(selectedCode, id); setDialog(null) }}
-          onCreate={(values) => { createInCourse(selectedCode, values); setDialog(null) }}
+          onAdd={(id) => { addToCourse(selectedId, id); setDialog(null) }}
+          onCreate={(values) => { createInCourse(selectedId, values); setDialog(null) }}
           onClose={() => setDialog(null)}
         />
       )}
@@ -158,7 +158,7 @@ export default function Courses() {
         <ImportStudentsModal
           courseName={course.name}
           enrolled={students}
-          onImport={(rows) => { importToCourse(selectedCode, rows); changeSearch(''); setDialog(null) }}
+          onImport={(rows) => { importToCourse(selectedId, rows); changeSearch(''); setDialog(null) }}
           onClose={() => setDialog(null)}
         />
       )}

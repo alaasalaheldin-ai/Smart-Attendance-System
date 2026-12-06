@@ -177,6 +177,12 @@ body {
   border: 1px solid var(--border); 
   border-radius: 12px;
 }
+/* خروج من شاشة البداية من غير ما تكمّلي الخطوات */
+.setup-exit {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: .75rem;
+}
 .role-options { 
   display: grid; 
   grid-template-columns: 1fr 1fr; 
@@ -696,6 +702,13 @@ a.btn-navy, a.btn-outline-navy {
 
 .attendance-page .table {
   min-width: 650px
+}
+
+/* زرار الرجوع لكشوف الجلسات: تحت المحتوى في نص الصفحة بدل ما يلزق في الطرف */
+.session-back {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0 .5rem;
 }
 
 .attendance-page .table thead th {
