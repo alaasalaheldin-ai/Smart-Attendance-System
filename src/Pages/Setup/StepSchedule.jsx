@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import PageTitle from '../../Components/PageTitle'
+import ConfirmDialog from '../../Components/common/ConfirmDialog/ConfirmDialog'
 import FileDrop from '../../Components/FileDrop'
 import ImportReport from '../../Components/ImportReport'
+import { useSchedule } from '../../Context/useSchedule'
 import { useTerms } from '../../Context/useTerms'
 import { defaultTerm, termDates } from '../../Utils/terms'
 import { downloadTemplate } from '../../Utils/excel'
@@ -10,6 +12,7 @@ import { getKnownMajors, saveSchedule } from '../../Services/setupService'
 
 export default function StepSchedule({ onBack, onNext }) {
   const { currentTerm, addTerm, updateTerm } = useTerms()
+  const { scheduleOf } = useSchedule()
   const base = currentTerm ?? defaultTerm()
   const [year, setYear] = useState(base.year)
   const [semester, setSemester] = useState(base.semester)
@@ -18,6 +21,10 @@ export default function StepSchedule({ onBack, onNext }) {
   const [file, setFile] = useState(null)
   const [result, setResult] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
+  // الفصل الحالي عنده جدول متسجل بالفعل؟ ساعتها الخطوة دي بتبقى اختيارية
+  const existing = currentTerm ? scheduleOf(currentTerm.id).sessions.length : 0
 
   // اقتراح تواريخ تانية
   function changeTerm(nextYear, nextSemester) {
@@ -35,9 +42,10 @@ export default function StepSchedule({ onBack, onNext }) {
   }
 
   const termOk = year >= 2000 && startDate && endDate && startDate < endDate
-  const canNext = termOk && result && result.errors.length === 0 && !saving
+  // مفيش ملف وفيه جدول متسجل: بنعدّي من غير أي كتابة
+  const canNext = termOk && !saving && (result ? result.errors.length === 0 : existing > 0)
 
-  async function handleNext() {
+  async function writeAndNext() {
     setSaving(true)
     try {
       const term = { year, semester, startDate, endDate }
@@ -49,6 +57,25 @@ export default function StepSchedule({ onBack, onNext }) {
     } finally {
       setSaving(false)
     }
+  }
+
+  async function handleNext() {
+    // سايبة الملف فاضي والفصل عنده جدول: مفيش حاجة تتكتب، الجدول بيفضل زي ما هو
+    if (!result) {
+      onNext()
+      return
+    }
+    // ملف جديد على فصل عنده جدول: بنأكد قبل ما نستبدل
+    if (existing > 0) {
+      setConfirming(true)
+      return
+    }
+    await writeAndNext()
+  }
+
+  async function replaceExisting() {
+    setConfirming(false)
+    await writeAndNext()
   }
 
   return (
@@ -79,6 +106,13 @@ export default function StepSchedule({ onBack, onNext }) {
         </div>
       </div>
 
+      {existing > 0 && (
+        <div className="alert alert-info">
+          عندك جدول محفوظ للفصل ده بالفعل ({existing} موعد). تقدري تعدّي للطلاب من غير ما ترفعي حاجة، والجدول هيفضل زي ما هو.
+          ولو رفعتي ملف جديد، هيستبدل الجدول الحالي بعد ما تأكدي. تواريخ الفصل بتتعدل من الإعدادات ← تفاصيل الفصل.
+        </div>
+      )}
+
       <FileDrop
         title="اسحب ملف الجدول (Excel) هنا أو اختار ملف"
         onFile={check}
@@ -90,9 +124,16 @@ export default function StepSchedule({ onBack, onNext }) {
         errors={result?.errors}
         warnings={result?.warnings}
         summary={result && (
-          <div className="alert alert-success mt-2 mb-0">
-            الملف سليم: {result.slots.length} مواعيد · {result.courses.length} مواد
-          </div>
+          <>
+            <div className="alert alert-success mt-2 mb-0">
+              الملف سليم: {result.slots.length} مواعيد · {result.courses.length} مواد
+            </div>
+            {existing > 0 && result.errors.length === 0 && (
+              <div className="alert alert-warning mt-2 mb-0">
+                الملف ده هيستبدل جدول الفصل الحالي ({existing} موعد). الحضور المسجل بيفضل زي ما هو للمواعيد اللي نفس المادة والنوع واليوم.
+              </div>
+            )}
+          </>
         )}
       />
 
@@ -105,6 +146,15 @@ export default function StepSchedule({ onBack, onNext }) {
           <button type="button" className="btn-outline-navy" onClick={onBack}>رجوع</button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirming}
+        title="استبدال جدول الفصل"
+        message={`جدول الفصل الحالي (${existing} موعد) هيتشال ويتحط مكانه اللي في الملف. الطلاب وتسجيلهم في المواد مش هيتأثروا. متأكدة؟`}
+        confirmLabel="استبدال"
+        onConfirm={replaceExisting}
+        onCancel={() => setConfirming(false)}
+      />
     </>
   )
 }

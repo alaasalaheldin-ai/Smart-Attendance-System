@@ -187,7 +187,7 @@ function HolidaysTab() {
             </select>
           </label>
           <label className="d-block mt-2">السبب<input className="form-control" value={c.reason} onChange={(e) => setC({ ...c, reason: e.target.value })} /></label>
-          <Button variant="danger" disabled={!session || !c.date} onClick={() => { cancelSession({ ...c, reason: c.reason.trim() }); setC({ sessionId: '', date: '', reason: '' }) }}>إلغاء الجلسة</Button>
+          <Button className="mt-3" variant="danger" disabled={!session || !c.date} onClick={() => { cancelSession({ ...c, reason: c.reason.trim() }); setC({ sessionId: '', date: '', reason: '' }) }}>إلغاء الجلسة</Button>
         </section>
       </div>
 

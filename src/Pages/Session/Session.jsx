@@ -148,7 +148,9 @@ function SessionPage({ id }) {
         </>
       )}
 
-      <div className="mt-3"><Link to="/sessions" className="btn-outline-navy">العودة لكشوف الجلسات</Link></div>
+      <div className="session-back">
+        <Link to="/sessions" className="btn-outline-navy">العودة لكشوف الجلسات</Link>
+      </div>
     </div>
   )
 }

@@ -275,6 +275,7 @@ function BackupCard() {
 
 function ResetCard() {
   const { reset } = useSchedule()
+  const navigate = useNavigate()
   const [confirm, setConfirm] = useState(null) // 'schedule' | 'all'
 
   function run() {
@@ -292,6 +293,10 @@ function ResetCard() {
   return (
     <section className="set-card">
       <div className="set-card__head"><h2>بيانات التطبيق</h2></div>
+      <div className="set-row">
+        <div><strong>إعادة الإعداد</strong><span>تفتح شاشة البداية تاني من غير ما تمسح أي بيانات، لو عايزة ترفعي جدول أو طلاب من الأول.</span></div>
+        <Button variant="outline" size="small" onClick={() => navigate('/setup')}>إعادة الإعداد</Button>
+      </div>
       <div className="set-row">
         <div><strong>استرجاع الجدول الابتدائي</strong><span>بيمسح تعديلات جدول الفصل الحالي ويرجّع جدول الـ Excel الأصلي.</span></div>
         <Button variant="outline" size="small" onClick={() => setConfirm('schedule')}>استرجاع</Button>
