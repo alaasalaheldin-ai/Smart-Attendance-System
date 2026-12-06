@@ -65,7 +65,8 @@
 .card-face__info { font-weight: 600; color: var(--pending); }
 .card-face__photo { border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-weight: 800; font-size: 9cqw; overflow: hidden; }
 .card-face__photo img { width: 100%; height: 100%; object-fit: cover; }
-.card-face__qr { background: var(--surface); border-radius: 2cqw; }
+.card-face__qr { background: var(--surface); border-radius: 2cqw; padding: 4%; box-sizing: border-box; display: grid; place-items: center; }
+.card-face__qr svg { width: 100%; height: 100%; display: block; }
 
 .cards-preview { max-width: 460px; width: 100%; align-self: center; }
 .cards-preview__hint { text-align: center; color: var(--pending); margin: .75rem 0 0; }

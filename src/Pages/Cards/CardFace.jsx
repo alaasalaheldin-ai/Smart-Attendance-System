@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react'
 import { YEAR_NAMES } from '../Students/studentOptions'
 import { BACKGROUND_BACK, BACKGROUND_FRONT, FIELDS } from './cardTemplate'
 
@@ -18,7 +19,9 @@ export default function CardFace({ student, side = 'front' }) {
           <div className="card-face__info" style={{ ...place(FIELDS.info), fontSize: FIELDS.info.size + 'cqw' }}>
             الفرقة {YEAR_NAMES[student.year] ?? student.year} - {student.major}
           </div>
-          <div className="card-face__qr" style={{ ...place(FIELDS.qr), aspectRatio: '1' }} aria-hidden="true" />
+          <div className="card-face__qr" style={{ ...place(FIELDS.qr), aspectRatio: '1' }} aria-hidden="true">
+            <QRCodeSVG value={String(student.code || student.id)} level="M" marginSize={0} bgColor="#ffffff" fgColor="#000000" />
+          </div>
         </>
       )}
     </div>
